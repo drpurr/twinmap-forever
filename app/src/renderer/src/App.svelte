@@ -372,7 +372,7 @@
   {#if !onSetup}
     <nav aria-label={t('app.top.sections')}>
       {#each VIEWS as v (v.id)}
-        <button class="tab" title={v.name()} aria-label={v.name()} aria-current={cockpit.view === v.id ? 'page' : undefined} onclick={() => ((onSettings = false), edit(false), (cockpit.view = v.id))}
+        <button class="tab" title={v.name()} aria-label={v.name()} aria-current={cockpit.view === v.id ? 'page' : undefined} onclick={() => ((onSettings = false), edit(false), (cockpit.view = cockpit.view === v.id ? 'map' : v.id))}
           ><Glyph name={v.glyph} size={18} />{#if v.id === 'ah'}<span class="word long">{t('app.top.auctionHouse')}</span><span class="word short">{t('app.top.auctionHouseShort')}</span>{:else}<span class="word">{v.name()}</span>{/if}</button
         >
       {/each}

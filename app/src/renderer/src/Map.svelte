@@ -29,11 +29,11 @@
   import { FIRST_ENTRANCE, MORE_DOORS } from '../../shared/dungeon-doors'
   import type { Position } from '../../shared/game'
   import { coloursFor, type Companion } from '../../shared/group'
-  import { clearOf, gathered, unitsOfPlace, unitsOfRect, worldOfUnits, YARDS_PER_UNIT, type Point } from '../../shared/geo'
+  import { clearOf, edgeOf, gathered, unitsOfPlace, unitsOfRect, worldOfUnits, YARDS_PER_UNIT, type Point } from '../../shared/geo'
   import { addFix, BEHIND, PERIOD, TURN, turnAt, whereAt, type Fix, type Turn } from '../../shared/glide'
   import { boxOf, buildingsAt, killedIn, nameOfBoss, partAt, partsOf, piecesIn, RARE_BOSSES, roomPixels, yardsInside, type Box, type InteriorMap, type Interiors, type Piece, type UnderRoom, type Yards } from '../../shared/inside'
   import type { Continent, GameMap } from '../../shared/maps'
-  import { objectiveAreas, objectiveGroups, questXp, xpDrop, type QuestPin, type QuestReward } from '../../shared/quests'
+  import { objectiveAreas, objectiveGroups, progressOf, questXp, xpDrop, type QuestPin, type QuestReward } from '../../shared/quests'
   import { coins } from '../../shared/items'
   import { gatherColour, GATHER_SKILL, HERBS, iconOf, ORES, panelFor, serves, type FixedLayer, type FixedPin, type Travel } from '../../shared/services'
   import { pictureOfBlock, tileOfPicture } from '../../shared/pixels'
@@ -42,7 +42,7 @@
   import { hearthInn, notLearned } from '../../shared/hearth'
   import { fitNames, tierRank, tierShows, type Avoid, type NameBox, type NameTier, type Place } from '../../shared/places'
   import { knowLand, placeText, RUN, wayTo, zoneAt, type Size } from '../../shared/point-label'
-  import { num, t } from '../../shared/i18n'
+  import { distance, num, t } from '../../shared/i18n'
   import { fade, fly } from 'svelte/transition'
   import Glyph from './Glyph.svelte'
   import { drop, gone, still } from './motion'
@@ -1439,6 +1439,7 @@
     holder.addEventListener('pointercancel', untwist)
     holder.addEventListener('contextmenu', (e) => e.preventDefault()) // the right button is for turning, here and in 3D
     made.on('move', look)
+    made.on('move zoom resize', pointOut)
     made.on('zoomend', layout)
     made.on('moveend', layoutSoon)
     made.on('moveend', () => {
@@ -1563,12 +1564,16 @@
     }
     return line
   }
-  /** A pin's quests in its tooltip, each with what it gives; the one that is the pin's own name has only that. */
+  /** A pin's quests in its tooltip, each with what it gives, how far it is, and once done who takes it. */
   function questLines(tip: HTMLElement, p: QuestPin): void {
     for (const quest of p.quests) {
       if (quest !== p.name) tip.append(document.createElement('br'), quest)
+      const told = p.objectives?.[quest] ?? []
+      for (const o of told) tip.append(document.createElement('br'), Object.assign(document.createElement('span'), { className: o.done ? 'obj done' : 'obj', textContent: `\u25c6 ${o.text}` }))
       const reward = rewardLine(p.rewards?.[quest])
       if (reward) tip.append(document.createElement('br'), reward)
+      const taker = p.type === 'objective' && told.length && told.every((o) => o.done) ? quests.find((q) => q.type === 'turnin' && q.quests.includes(quest))?.name : undefined
+      if (taker) tip.append(document.createElement('br'), Object.assign(document.createElement('span'), { className: 'then', textContent: t('map.pins.handIn', { name: taker }) }))
     }
   }
   const QUEST_PINS = { available: ['quest', 'available', 500], turnin: ['turnin', 'turnin', 1000], objective: ['objective', 'objectives', 0] } as const
@@ -1668,7 +1673,10 @@
           if (reward) tip.append(document.createElement('br'), reward)
         })
       const count = g.quests.length > 1 ? `<b class="count">${g.quests.length}</b>` : ''
-      L.marker(at(g), { keyboard: false, zIndexOffset: g.lit ? 0 : -100, opacity: g.lit ? 1 : DIM, icon: L.divIcon({ className: 'door', iconSize: [size, size], html: html + count }) })
+      // Only digits, a slash or a tick (progressOf): safe in the markup.
+      const progress = g.of.map((q) => progressOf(q.p)).find((x) => x !== null)
+      const told = progress ? `<b class="prog${progress === '\u2713' ? ' done' : ''}">${progress}</b>` : ''
+      L.marker(at(g), { keyboard: false, zIndexOffset: g.lit ? 0 : -100, opacity: g.lit ? 1 : DIM, icon: L.divIcon({ className: 'door', iconSize: [size, size], html: html + count + told }) })
         .bindTooltip(tip, { direction: 'top', offset: [0, -size / 2], className: 'tip' })
         .on('click', () => {
           if (one) label(one.p, one.zone)
@@ -1685,6 +1693,45 @@
       else group.remove()
     }
   })
+
+  // Quest places out of view (P2): an arrow at the map's edge to each of the nearest five, named, with how far it is; a
+  // click brings it into view. Not in 3D, whose view is not the 2D map's.
+  type Edge = { x: number; y: number; shift: number; turn: number; name: string; far: string; to: Point }
+  let edges = $state.raw<Edge[]>([])
+  const EDGE_PAD = 56, EDGES = 5
+  const questPlaces = $derived.by(() => {
+    const zones = zonesByArea(maps, continent)
+    return quests.flatMap((p) => {
+      const rect = zones.get(p.area)?.rect
+      return p.type !== 'available' && rect && layers[p.type === 'turnin' ? 'turnin' : 'objectives'] ? [{ name: p.name, units: unitsOfPlace(rect, p.x, p.y) }] : []
+    })
+  })
+  function pointOut(): void {
+    if (!map || threeD || inside || zoom < QUEST_ZOOM || !questPlaces.length) {
+      if (edges.length) edges = []
+      return
+    }
+    const size = map.getSize(), mid = map.getCenter(), from = me && me.continent === continent ? me.units : { x: mid.lng, y: -mid.lat }
+    const seen = new Set<string>(), nearest = new Map<string, { to: Point; c: L.Point; yards: number }>()
+    for (const q of questPlaces) {
+      const c = map.latLngToContainerPoint(at(q.units))
+      if (c.x >= 0 && c.y >= 0 && c.x <= size.x && c.y <= size.y) seen.add(q.name)
+      const yards = Math.hypot(q.units.x - from.x, q.units.y - from.y) * YARDS_PER_UNIT
+      const had = nearest.get(q.name)
+      if (!had || yards < had.yards) nearest.set(q.name, { to: q.units, c, yards })
+    }
+    edges = [...nearest]
+      .filter(([name]) => !seen.has(name))
+      .sort((a, b) => a[1].yards - b[1].yards)
+      .slice(0, EDGES)
+      .map(([name, { to, c, yards }]) => {
+        const dx = c.x - size.x / 2, dy = c.y - size.y / 2
+        const e = edgeOf(size.x, size.y, dx, dy, EDGE_PAD)
+        // The label hangs inward from the edge it is on: from its left at the left edge, from its right at the right.
+        return { ...e, shift: (-100 * e.x) / size.x, turn: (Math.atan2(dx, -dy) * 180) / Math.PI, name, far: distance(yards), to }
+      })
+  }
+  $effect(pointOut)
 
   // Who offers a service, and where ore and herbs grow. There are thousands on a continent: only
   // those in view are on the map, and each layer only from the zoom at which its pins stop lying
@@ -2417,6 +2464,15 @@
 <svelte:window onkeydown={key} onhashchange={() => (counting = location.hash === '#fps')} />
 
 <div class="map" class:under={threeD} bind:this={holder}></div>
+{#if edges.length}
+  <div class="edges">
+    {#each edges as e (e.name)}
+      <button class="edge" style:left="{e.x}px" style:top="{e.y}px" style:translate="{e.shift}% -50%" onclick={() => map?.panTo(at(e.to))}
+        ><span class="pointer" style:rotate="{e.turn}deg"><Glyph name="direction" size={12} /></span>{e.name} <span class="far">{e.far}</span></button
+      >
+    {/each}
+  </div>
+{/if}
 <div class="terrain" class:on={threeD} bind:this={terrainHost}><div class="map pins3d" bind:this={pinsHost}></div></div>
 {#if threeD && daylight && graphics.daynight && !inside}<DayRing {daylight} />{/if}
 {#if counting && threeD}<p class="fps">{t('map.fps', { fps })}</p>{/if}
@@ -3136,5 +3192,59 @@
   }
   .map :global(.tip .drop) {
     color: var(--xp-top);
+  }
+  .map :global(.tip .obj.done),
+  .map :global(.tip .then) {
+    color: var(--text-dim);
+  }
+  /* Under an objective pin: how far it is (6/10), or a tick once done. */
+  .map :global(.door .prog) {
+    position: absolute;
+    top: calc(100% + 1px);
+    left: 50%;
+    translate: -50% 0;
+    padding: 0 4px;
+    border-radius: 6px;
+    background: var(--float);
+    color: var(--text);
+    font: 600 10px/13px var(--font);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .map :global(.door .prog.done) {
+    color: var(--md-tertiary, var(--text));
+  }
+  /* Quest places out of view: an arrow and a name at the map's edge, under the widgets. */
+  .edges {
+    position: absolute;
+    inset: 0;
+    z-index: 600;
+    pointer-events: none;
+  }
+  .edge {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 220px;
+    padding: 2px 8px 2px 4px;
+    border: 0;
+    border-radius: var(--md-shape-full);
+    background: color-mix(in srgb, var(--md-surface-container) 88%, transparent);
+    box-shadow: var(--md-elevation-1);
+    color: var(--md-on-surface);
+    font: 500 12px/18px var(--font);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  .edge .pointer {
+    display: grid;
+    color: var(--md-primary);
+  }
+  .edge .far {
+    color: var(--md-on-surface-variant);
   }
 </style>

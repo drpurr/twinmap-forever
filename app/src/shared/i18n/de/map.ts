@@ -100,6 +100,7 @@ export default {
 
   pins: {
     rewardXp: '{xp} EP',
+    handIn: 'Dann: abgeben bei {name}',
     lessXpFrom: 'weniger ab Stufe {level}',
     lessXp: 'verringert',
     entrance: 'Eingang',

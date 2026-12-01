@@ -105,6 +105,7 @@ export default {
 
   pins: {
     rewardXp: '경험치 {xp}',
+    handIn: '다음: {name}에게 완료 보고',
     lessXpFrom: '{level}레벨부터 감소',
     lessXp: '감소됨',
     entrance: '입구',

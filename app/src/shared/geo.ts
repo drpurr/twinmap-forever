@@ -69,3 +69,10 @@ export function clearOf(p: { x: number; y: number }, others: { x: number; y: num
   }
   return at
 }
+
+/** Where a line from the middle of a box w x h, going (dx, dy), leaves it once inset by pad: for an arrow at its edge. */
+export function edgeOf(w: number, h: number, dx: number, dy: number, pad: number): Point {
+  const hw = Math.max(0, w / 2 - pad), hh = Math.max(0, h / 2 - pad)
+  const k = Math.min(dx ? hw / Math.abs(dx) : Infinity, dy ? hh / Math.abs(dy) : Infinity)
+  return Number.isFinite(k) ? { x: w / 2 + dx * k, y: h / 2 + dy * k } : { x: w / 2, y: h / 2 }
+}

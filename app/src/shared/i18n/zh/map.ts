@@ -104,6 +104,7 @@ export default {
 
   pins: {
     rewardXp: '{xp} 经验值',
+    handIn: '然后：向{name}交任务',
     lessXpFrom: '等级 {level} 起减少',
     lessXp: '已减少',
     entrance: '入口',

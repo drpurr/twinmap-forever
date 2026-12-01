@@ -148,6 +148,8 @@ export default {
   pins: {
     // In the tooltip of a quest pin, under each quest: the XP it gives the character, before its money. {xp}: a number.
     rewardXp: '{xp} XP',
+    // In the tooltip of an objective pin, once all of a quest's objectives are done: who to hand it in to. {name}: an NPC.
+    handIn: 'Then: hand in to {name}',
     // After a quest's XP in a pin's tooltip, in purple: the level from which the quest gives less XP (the next or the one after). {level}: a number.
     lessXpFrom: 'less from level {level}',
     // The same where the quest gives less XP already: the XP before it is already the lesser one.

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { unitsOfPlace, unitsOfRect, unitsOfWorld, clearOf, gathered } from './geo'
+import { unitsOfPlace, unitsOfRect, unitsOfWorld, clearOf, edgeOf, gathered } from './geo'
 
 // Elwynn Forest, as the game's tables give it.
 const ELWYNN = { minX: -10254.2, minY: -1935.4, maxX: -7939.6, maxY: 1535.4 }
@@ -44,4 +44,11 @@ test('a pin that stands for several moves off what it would lie on, and no farth
   // Between two: clear of both.
   const others = [{ x: 10, y: 10 }, { x: 16, y: 10 }], between = clearOf({ x: 12, y: 11 }, others, 5)
   for (const o of others) expect(far(between, o)).toBeGreaterThanOrEqual(5 - 1e-6)
+})
+
+test('an arrow at the edge: where the line from the middle leaves the inset box', () => {
+  expect(edgeOf(200, 100, 1, 0, 10)).toEqual({ x: 190, y: 50 })
+  expect(edgeOf(200, 100, 0, -5, 10)).toEqual({ x: 100, y: 10 })
+  expect(edgeOf(200, 100, 1, 1, 10)).toEqual({ x: 140, y: 90 })
+  expect(edgeOf(200, 100, 0, 0, 10)).toEqual({ x: 100, y: 50 })
 })

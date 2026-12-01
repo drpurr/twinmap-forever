@@ -287,3 +287,15 @@ export function progressFrom(section: unknown): Record<number, QuestObjective[]>
   }
   return out
 }
+
+/**
+ * How far an objective pin's own objective is, for a line under the pin: its count ("6/10"), a tick once done, null
+ * where the game words none. The pin's objective is the one naming what is there, else the quest's only one.
+ */
+export function progressOf(p: QuestPin): string | null {
+  const all = p.quests.flatMap((q) => p.objectives?.[q] ?? [])
+  const name = p.name.toLowerCase()
+  const own = all.find((o) => o.text.toLowerCase().includes(name)) ?? (all.length === 1 ? all[0] : undefined)
+  if (!own) return null
+  return own.done ? '✓' : (own.text.match(/\d+\s*\/\s*\d+/)?.[0].replace(/\s/g, '') ?? null)
+}

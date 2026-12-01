@@ -101,6 +101,7 @@ export default {
 
   pins: {
     rewardXp: '{xp} опыта',
+    handIn: 'Затем сдать: {name}',
     lessXpFrom: 'меньше с {level}-го уровня',
     lessXp: 'снижен',
     entrance: 'Вход',

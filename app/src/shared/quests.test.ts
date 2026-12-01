@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { objectiveAreas, objectiveGroups, questXp, shownFrom, xpDrop, type ObjectiveKind } from './quests'
+import { objectiveAreas, objectiveGroups, progressOf, questXp, shownFrom, xpDrop, type ObjectiveKind } from './quests'
 
 test("the headers of the game's log, as the addon sends them: each followed by its quests", () => {
   expect(shownFrom({ active: [], heads: ['Elwynn Forest', 7, 10, 'Warrior', 20, 3.5, null, 'Westfall'] }).heads).toEqual({ 7: 'Elwynn Forest', 10: 'Elwynn Forest', 20: 'Warrior' })
@@ -51,4 +51,14 @@ test("objectives as areas: a quest's places near each other are one area round t
   const started = performance.now()
   expect(objectiveAreas([at(0, 0, ['Far']), at(150, 150, ['Far'])], 0.49, 0.1)[0]!.rings.length).toBe(2)
   expect(performance.now() - started, 'ms').toBeLessThan(50)
+})
+
+test("an objective pin's progress: its own objective's count, a tick once done, the only one's, else none", () => {
+  const pin = (name: string, objectives: { text: string; done: boolean }[]) => ({ type: 'objective' as const, area: 1, x: 0, y: 0, name, quests: ['Q'], objectives: { Q: objectives } })
+  const two = [{ text: 'Gnoll Paw: 3 / 8', done: false }, { text: "Atal'ai Troll slain: 6/10", done: false }]
+  expect(progressOf(pin("Atal'ai Troll", two))).toBe('6/10')
+  expect(progressOf(pin('Gnoll', [{ text: 'Gnoll Paw: 3 / 8', done: false }]))).toBe('3/8')
+  expect(progressOf(pin('Idol', [{ text: 'Idol of Hakkar', done: true }]))).toBe('✓')
+  expect(progressOf(pin('Riverpaw Mystic', two))).toBeNull()
+  expect(progressOf({ ...pin('X', []), objectives: undefined })).toBeNull()
 })

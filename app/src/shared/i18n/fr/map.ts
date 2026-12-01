@@ -100,6 +100,7 @@ export default {
 
   pins: {
     rewardXp: '{xp} EXP',
+    handIn: 'Ensuite : rendre à {name}',
     lessXpFrom: 'moins à partir du niveau {level}',
     lessXp: 'réduite',
     entrance: 'Entrée',

@@ -1,8 +1,8 @@
 <script lang="ts">
   // The cockpit (P1): the map fills the window, the widgets of the layout shown float over it, the timeline runs along
-  // its foot or its top, experience is a thin line on its top edge. Edit layout moves the widgets. Character and the
-  // Auction House fill the window instead of the map, from the tabs at the top (P2 makes them sheets over it).
-  import { fly } from 'svelte/transition'
+  // its foot or its top. Edit layout moves the widgets. Character and the Auction House are sheets over the map (P2), the
+  // map dimmed and live above them: Esc, the cross, the dimmed map or their tab again close them.
+  import { fade, fly } from 'svelte/transition'
   import { WIDGETS, type WidgetId } from '../../shared/layouts'
   import type { Line, Station } from '../../shared/timeline'
   import type { Companion } from '../../shared/group'
@@ -85,10 +85,16 @@
   // Character: its gear and stats, the bags and the bank always; the rest as tabs under them.
   const TABS = ['inventory', 'professions', 'spellbook', 'talents'] as const
   let tab = $state<(typeof TABS)[number]>('inventory')
+  const close = (): void => void (cockpit.view = 'map')
+  function esc(e: KeyboardEvent): void {
+    if (e.key === 'Escape' && cockpit.view !== 'map' && !e.defaultPrevented && !(e.target as Element).closest?.('input, textarea, select, dialog')) close()
+  }
 </script>
 
+<svelte:window onkeydown={esc} />
+
 <div class="cockpit" bind:clientWidth={w} bind:clientHeight={h}>
-  <div class="maphost" class:hidden={cockpit.view !== 'map'} style:--lift="{lift}px" use:host={'map'}></div>
+  <div class="maphost" inert={cockpit.view !== 'map'} style:--lift="{lift}px" use:host={'map'}></div>
 
   {#if cockpit.view === 'map'}
 
@@ -130,7 +136,15 @@
         <button class="btn filled" onclick={() => ((adding = false), edit(false))}><Glyph name="check" />{t('app.layout.done')}</button>
       </div>
     {/if}
-  {:else if cockpit.view === 'character'}
+  {:else}
+    <button class="scrim" tabindex="-1" aria-label={t('app.panel.close')} onclick={close} transition:fade={{ duration: 150 }}></button>
+    <section class="page" aria-label={cockpit.view === 'character' ? t('app.top.character') : t('app.top.auctionHouse')} transition:fly={{ y: 48, duration: 200 }}>
+      <header class="pagehead">
+        <h2>{cockpit.view === 'character' ? t('app.top.character') : t('app.top.auctionHouse')}</h2>
+        <button class="close" title={t('app.panel.close')} aria-label={t('app.panel.close')} onclick={close}><Glyph name="close" size={16} /></button>
+      </header>
+      <div class="pagebody">
+  {#if cockpit.view === 'character'}
     <div class="character surface">
       <div class="cell gear" use:host={'character'}></div>
       <div class="cell bags" use:host={'bags'}></div>
@@ -144,6 +158,9 @@
     </div>
   {:else}
     <div class="ah surface" use:host={'search'}></div>
+  {/if}
+      </div>
+    </section>
   {/if}
 </div>
 
@@ -161,8 +178,57 @@
     position: absolute;
     inset: 0;
   }
-  .maphost.hidden {
-    visibility: hidden;
+  /* Character and the Auction House: a sheet up from the foot, the map dimmed above it. */
+  .scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 2100;
+    border: 0;
+    background: color-mix(in srgb, var(--md-scrim) 45%, transparent);
+    cursor: pointer;
+  }
+  .page {
+    position: absolute;
+    inset: 15% 0 0;
+    z-index: 2101;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--md-shape-xl) var(--md-shape-xl) 0 0;
+    background: var(--md-surface);
+    box-shadow: var(--md-elevation-3);
+  }
+  .pagehead {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 8px 8px 20px;
+    border-bottom: 1px solid var(--md-outline-variant);
+  }
+  .pagehead h2 {
+    flex: 1;
+    margin: 0;
+    font: var(--t-title);
+  }
+  .close {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: var(--md-shape-full);
+    background: none;
+    color: var(--md-on-surface-variant);
+    cursor: pointer;
+  }
+  .close:hover {
+    background: var(--md-surface-container-highest);
+  }
+  .pagebody {
+    position: relative;
+    flex: 1;
+    min-height: 0;
   }
   .maphost > :global(.mapbox) {
     height: 100%;
