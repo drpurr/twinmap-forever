@@ -284,6 +284,18 @@ export default {
 
   // The search field of the top row and the results under it (Search.svelte).
   search: {
+    // Commands found by the search (P3), beside their name: what they are; then the commands themselves.
+    command: 'Command',
+    commands: {
+      layout: 'Layout: {name}',
+      addWidget: 'Add widget: {name}',
+      hideWidget: 'Hide widget: {name}',
+      open: 'Open {name}',
+      showLayer: 'Show layer: {name}',
+      hideLayer: 'Hide layer: {name}',
+      view3d: '3D view',
+      view2d: '2D view',
+    },
     // In the empty field.
     placeholder: 'Search NPCs, items, quests, zones',
     // The field, read aloud only.

@@ -204,6 +204,17 @@ export default {
   },
 
   search: {
+    command: '명령',
+    commands: {
+      layout: '레이아웃: {name}',
+      addWidget: '위젯 추가: {name}',
+      hideWidget: '위젯 숨기기: {name}',
+      open: '{name} 열기',
+      showLayer: '레이어 표시: {name}',
+      hideLayer: '레이어 숨기기: {name}',
+      view3d: '3D 보기',
+      view2d: '2D 보기',
+    },
     // Without the verb, beside the magnifier, as in French and German.
     placeholder: 'NPC, 아이템, 퀘스트, 지역',
     field: '검색',

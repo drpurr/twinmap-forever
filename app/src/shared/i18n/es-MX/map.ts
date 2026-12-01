@@ -198,6 +198,17 @@ export default {
   },
 
   search: {
+    command: 'Comando',
+    commands: {
+      layout: 'Diseño: {name}',
+      addWidget: 'Añadir widget: {name}',
+      hideWidget: 'Ocultar widget: {name}',
+      open: 'Abrir {name}',
+      showLayer: 'Mostrar capa: {name}',
+      hideLayer: 'Ocultar capa: {name}',
+      view3d: 'Vista 3D',
+      view2d: 'Vista 2D',
+    },
     // Without the verb, beside the magnifier, as in French: with "Buscar" the last word would not fit the box.
     placeholder: 'PNJ, objetos, misiones, zonas',
     field: 'Buscar',

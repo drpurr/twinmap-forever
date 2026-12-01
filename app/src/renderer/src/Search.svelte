@@ -7,7 +7,7 @@
   import type { Yards } from '../../shared/inside'
   import type { Continent, GameMap } from '../../shared/maps'
   import { wayOf, whereIs } from '../../shared/now'
-  import { best, dungeonsOf, fold, type Dungeon } from '../../shared/search'
+  import { best, dungeonsOf, fold, wordsMatch, type Dungeon } from '../../shared/search'
   import { placeText, zoneAt } from '../../shared/point-label'
   import { distance, t } from '../../shared/i18n'
   import type { Travel } from '../../shared/services'
@@ -19,7 +19,16 @@
 
   export interface Place { continent: Continent; at: Point; title: string; where?: string; whole?: GameMap; dungeon?: { id: number; wing?: string; at?: Yards }; item?: number }
   // onadd: puts an item found on the shopping list of the character picked (M10-F4).
-  let { ready, onpick, pos, side, onadd }: { ready: boolean; onpick: (place: Place) => void; pos?: { map?: number; x?: number; y?: number }; side?: string; onadd?: (item: number) => void } = $props()
+  // commands: what the app and the map can do (P3), found by their words above the places.
+  type Command = { title: string; run: () => void }
+  let { ready, onpick, pos, side, onadd, commands = () => [] }: { ready: boolean; onpick: (place: Place) => void; pos?: { map?: number; x?: number; y?: number }; side?: string; onadd?: (item: number) => void; commands?: () => Command[] } = $props()
+  const COMMANDS = 4 // commands above the results, at most
+  let field = $state<HTMLInputElement>()
+  /** Into the field (/ or Ctrl+K), what was typed selected. */
+  export function focus(): void {
+    field?.focus()
+    field?.select()
+  }
 
   const MOST = 14 // results under the field
   const DOERS = 8 // of which found by what they do, the nearest, at most
@@ -58,6 +67,8 @@
   interface Result extends Place { note: string; yards?: number }
   let typed = $state('')
   let results = $state.raw<Result[]>([])
+  let cmds = $state.raw<Command[]>([])
+  const rows = $derived(cmds.length + results.length)
   let open = $state(false)
   let chosen = $state(0)
   let asked = 0
@@ -67,7 +78,10 @@
   async function look(): Promise<void> {
     const mine = ++asked, started = performance.now()
     const wanted = typed.trim()
-    if (!wanted) return void ((results = []), (open = false))
+    if (!wanted) return void ((results = []), (cmds = []), (open = false))
+    const folded = fold(wanted)
+    cmds = folded ? commands().filter((c) => wordsMatch(fold(c.title), folded)).slice(0, COMMANDS) : []
+    if (cmds.length) ((chosen = 0), (open = true))
     const places: Result[] = best(zones, wanted, ZONES).map((zone) => ({ continent: zone.continent!, at: unitsOfPlace(zone.rect!, 50, 50), title: zone.name, where: '', whole: zone, note: t('map.search.zone') }))
     const byArea = new Map(zones.filter((z) => z.area).map((z) => [z.area, z]))
     const found = await window.twinmap.search(wanted)
@@ -124,6 +138,13 @@
     show()
   }
 
+  function run(c: Command): void {
+    c.run()
+    typed = ''
+    results = cmds = []
+    open = false
+    field?.blur()
+  }
   function pick(result: Result | undefined): void {
     if (!result) return
     onpick({ continent: result.continent, at: result.at, title: result.title, where: result.where, whole: result.whole, dungeon: result.dungeon, item: result.item })
@@ -133,9 +154,12 @@
   function key(e: KeyboardEvent): void {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault()
-      if (!open && results.length) return void (open = true)
-      chosen = (chosen + (e.key === 'ArrowDown' ? 1 : results.length - 1)) % Math.max(1, results.length)
-    } else if (e.key === 'Enter') pick(results[chosen])
+      if (!open && rows) return void (open = true)
+      chosen = (chosen + (e.key === 'ArrowDown' ? 1 : rows - 1)) % Math.max(1, rows)
+    } else if (e.key === 'Enter') {
+      if (chosen < cmds.length) run(cmds[chosen]!)
+      else pick(results[chosen - cmds.length])
+    }
     else if (e.key === 'Escape') {
       if (open) open = false
       else typed = ''
@@ -153,19 +177,29 @@
     role="combobox"
     aria-expanded={open}
     aria-controls="search-results"
-    aria-activedescendant={open && results.length ? `search-result-${chosen}` : undefined}
+    aria-activedescendant={open && rows ? `search-result-${chosen}` : undefined}
     autocomplete="off"
     spellcheck="false"
+    bind:this={field}
     bind:value={typed}
     oninput={look}
     onkeydown={key}
-    onfocus={() => (open = results.length > 0)}
+    onfocus={() => (open = rows > 0)}
     onblur={() => (open = false)}
   />
   {#if open}
     <!-- A press on a result must not take the keyboard from the field first: the list would close under the pointer. -->
     <ul class="menu" id="search-results" role="listbox" aria-label={t('map.search.results')} onpointerdown={(e) => e.preventDefault()}>
-      {#each results as result, i (i)}
+      {#each cmds as c, i (i)}
+        <li role="presentation">
+          <button class="item" class:is-hover={i === chosen} id="search-result-{i}" role="option" aria-selected={i === chosen} tabindex="-1" onclick={() => run(c)}>
+            <span class="name">{c.title}</span>
+            <span class="num">{t('map.search.command')}</span>
+          </button>
+        </li>
+      {/each}
+      {#each results as result, j (j)}
+        {@const i = j + cmds.length}
         <li role="presentation">
           <button class="item" class:is-hover={i === chosen} id="search-result-{i}" role="option" aria-selected={i === chosen} tabindex="-1" onclick={() => pick(result)}>
             <!-- The item's picture, from the player's game; where the game has none the row reads the same without it. -->
@@ -180,7 +214,7 @@
           {/if}
         </li>
       {:else}
-        <li class="none">{t('map.search.none')}</li>
+        {#if !cmds.length}<li class="none">{t('map.search.none')}</li>{/if}
       {/each}
     </ul>
   {/if}

@@ -20,6 +20,7 @@
   import GuidePanel from './Guide.svelte'
   import { guideFrom, guideMarks, waypointFrom } from '../../shared/guide'
   import Search from './Search.svelte'
+  import { WIDGETS } from '../../shared/layouts'
   import type { SetupStatus } from '../../shared/setup'
   import Feedback from './Feedback.svelte'
   import LangAsk from './LangAsk.svelte'
@@ -27,7 +28,7 @@
   import { newsFor, type Go } from '../../shared/news'
   import FirstRun from './FirstRun.svelte'
   import Glyph from './Glyph.svelte'
-  import { cockpit, current as currentLayout, edit, game, reach, section, show as showLayout, start as startLayouts, stashIn, type View } from './cockpit.svelte'
+  import { add as addWidget, cockpit, current as currentLayout, edit, game, hide as hideWidget, titleOf, reach, section, show as showLayout, start as startLayouts, stashIn, type View } from './cockpit.svelte'
   import { CHARACTER } from '../../shared/workspaces'
   import { lineOf, type Station } from '../../shared/timeline'
   import Cockpit from './Cockpit.svelte'
@@ -315,6 +316,14 @@
   })
   // Ctrl and E: Edit layout. Ctrl with 1 to 9: the layouts by their place in the menu.
   function layoutKey(e: KeyboardEvent): void {
+    // / (not while typing) and Ctrl+K: into the search, over the map.
+    const typing = e.target instanceof HTMLElement && (e.target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName))
+    if (onSetup === false && searchBox && ((e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey && (e.key === 'k' || e.key === 'K')) || (e.key === '/' && !e.ctrlKey && !e.altKey && !e.metaKey && !typing))) {
+      e.preventDefault()
+      onSettings = false
+      cockpit.view = 'map'
+      return searchBox.focus()
+    }
     if (!e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || onSetup !== false) return
     if (e.key === 'e' || e.key === 'E') {
       e.preventDefault()
@@ -327,6 +336,23 @@
     e.preventDefault()
     onSettings = false
     showLayout(l.id)
+  }
+  // The search's commands (P3): the app's, then the map's. Made when typed, so each says what it would do now.
+  let searchBox = $state<Search>()
+  function commands(): { title: string; run: () => void }[] {
+    const shown = currentLayout()
+    const away = (run: () => void) => (): void => ((onSettings = false), run())
+    return [
+      { title: t('app.layout.editKey'), run: away(() => edit(true)) },
+      ...(cockpit.layouts?.layouts ?? []).map((l) => ({ title: t('map.search.commands.layout', { name: l.name }), run: away(() => showLayout(l.id)) })),
+      ...WIDGETS.map((id) =>
+        shown?.widgets[id] ? { title: t('map.search.commands.hideWidget', { name: titleOf(id) }), run: () => hideWidget(id) } : { title: t('map.search.commands.addWidget', { name: titleOf(id) }), run: away(() => ((cockpit.view = 'map'), addWidget(id))) },
+      ),
+      ...VIEWS.map((v) => ({ title: t('map.search.commands.open', { name: v.name() }), run: away(() => (edit(false), (cockpit.view = v.id))) })),
+      { title: t('app.top.settings'), run: () => (onSettings = true) },
+      ...(status ? [{ title: paused ? t('app.top.resume') : t('app.top.pause'), run: () => setPause(!paused) }] : []),
+      ...(mapView?.commands() ?? []),
+    ]
   }
   // The tabs at the top: the map with its widgets, Character, the Auction House.
   const VIEWS: { id: View; glyph: 'pin' | 'bag' | 'coins'; name: () => string }[] = [
@@ -384,7 +410,7 @@
     {/if}
   {/if}
   {#if onSetup === false && mapReady}
-    <Search ready={mapReady} {pos} side={char?.side} onadd={shown ? addToList : undefined} onpick={(place) => (reach('map'), mapView?.goTo(place))} />
+    <Search bind:this={searchBox} {commands} ready={mapReady} {pos} side={char?.side} onadd={shown ? addToList : undefined} onpick={(place) => (reach('map'), mapView?.goTo(place))} />
   {/if}
   {#if status}
     <!-- The state of the link is the Pause button too: two bars to pause, the arrow of play to resume. -->

@@ -201,6 +201,17 @@ export default {
   },
 
   search: {
+    command: 'Команда',
+    commands: {
+      layout: 'Макет: {name}',
+      addWidget: 'Добавить виджет: {name}',
+      hideWidget: 'Скрыть виджет: {name}',
+      open: 'Открыть: {name}',
+      showLayer: 'Показать слой: {name}',
+      hideLayer: 'Скрыть слой: {name}',
+      view3d: 'Вид 3D',
+      view2d: 'Вид 2D',
+    },
     // Without the verb, beside the magnifier, as in French and German.
     placeholder: 'NPC, предметы, задания, зоны',
     field: 'Поиск',

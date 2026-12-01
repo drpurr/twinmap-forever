@@ -852,6 +852,14 @@
    * the app has no rooms of it. The character in it: the map follows the character there, as always.
    */
   /** Opens the Layers menu: the link of an entry of What's new that tells of a layer. */
+  /** The map's own commands for the search (P3): 2D or 3D, and each layer shown or hidden. */
+  export function commands(): { title: string; run: () => void }[] {
+    const ids = LAYER_GROUPS.flatMap((g) => g.layers.map((l): LayerId => l.id))
+    return [
+      { title: t(threeD ? 'map.search.commands.view2d' : 'map.search.commands.view3d'), run: switch3d },
+      ...ids.map((id) => ({ title: t(layers[id] ? 'map.search.commands.hideLayer' : 'map.search.commands.showLayer', { name: layerName(id) }), run: () => void (layers[id] = !layers[id]) })),
+    ]
+  }
   export function openLayers(): void {
     layersOpen = true
   }

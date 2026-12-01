@@ -189,6 +189,16 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* No text is selected by a click or a drag (a pan, a widget moved): only what is typed can be. */
+body {
+  user-select: none;
+}
+input,
+textarea,
+[contenteditable] {
+  user-select: text;
+}
+
 ::selection {
   background: var(--md-primary-container);
   color: var(--md-on-primary-container);

@@ -199,6 +199,17 @@ export default {
   },
 
   search: {
+    command: 'Befehl',
+    commands: {
+      layout: 'Layout: {name}',
+      addWidget: 'Widget hinzufügen: {name}',
+      hideWidget: 'Widget ausblenden: {name}',
+      open: '{name} öffnen',
+      showLayer: 'Ebene einblenden: {name}',
+      hideLayer: 'Ebene ausblenden: {name}',
+      view3d: '3D-Ansicht',
+      view2d: '2D-Ansicht',
+    },
     // Without the verb, beside the magnifier, as in French.
     placeholder: 'NSC, Gegenstände, Quests, Zonen',
     field: 'Suche',

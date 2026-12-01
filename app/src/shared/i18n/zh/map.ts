@@ -201,6 +201,17 @@ export default {
   },
 
   search: {
+    command: '命令',
+    commands: {
+      layout: '布局：{name}',
+      addWidget: '添加小组件：{name}',
+      hideWidget: '隐藏小组件：{name}',
+      open: '打开{name}',
+      showLayer: '显示图层：{name}',
+      hideLayer: '隐藏图层：{name}',
+      view3d: '3D 视图',
+      view2d: '2D 视图',
+    },
     placeholder: '搜索NPC、物品、任务、地区',
     field: '搜索',
     results: '搜索结果',

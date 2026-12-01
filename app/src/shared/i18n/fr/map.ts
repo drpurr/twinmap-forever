@@ -199,6 +199,17 @@ export default {
   },
 
   search: {
+    command: 'Commande',
+    commands: {
+      layout: 'Disposition : {name}',
+      addWidget: 'Ajouter le widget : {name}',
+      hideWidget: 'Masquer le widget : {name}',
+      open: 'Ouvrir {name}',
+      showLayer: 'Afficher le calque : {name}',
+      hideLayer: 'Masquer le calque : {name}',
+      view3d: 'Vue 3D',
+      view2d: 'Vue 2D',
+    },
     // Without the verb, beside the magnifier: with "Rechercher" the last word did not fit the box.
     placeholder: 'PNJ, objets, quêtes, zones',
     field: 'Recherche',
