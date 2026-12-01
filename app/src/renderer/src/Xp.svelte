@@ -1,6 +1,6 @@
 <script lang="ts">
   // Experience (P1 widget): the level and how far through it, the experience in numbers, and the bar: bordered, a tick at
-  // every twentieth, the rested part after the filled one. Resized, the bar takes the height it is given.
+  // every twentieth, the rested part after the filled one. The bar keeps its height when resized.
   import { num, t } from '../../shared/i18n'
 
   let { level, xp, max, percent, rested }: { level: number | undefined; xp: number | undefined; max: number | undefined; percent: number | null; rested: number } = $props()
@@ -42,8 +42,8 @@
   /* The bar: an outline, the filled part in the game's purple, the rested part after it, a tick at every 5%. */
   .bar {
     position: relative;
-    flex: 1;
-    min-height: 12px;
+    flex: none;
+    height: 10px;
     overflow: hidden;
     border: 1px solid var(--md-outline);
     border-radius: var(--md-shape-xs);

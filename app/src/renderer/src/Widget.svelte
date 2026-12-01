@@ -1,5 +1,5 @@
 <script lang="ts">
-  // A widget over the map (P1): a light card where the layout put it. In Edit layout it follows the pointer by its title
+  // A widget over the map (P1): a light card where the layout put it. In Edit layout it follows the pointer by any part of it
   // and lands where it is let go, lining up with what is near (snap.ts); its corner resizes it; it can be made compact,
   // more or less see-through, or hidden. By keyboard: the arrows move it 8 px, with Shift 32. In a fight it fades, but
   // for what matters then (keep).
@@ -81,13 +81,16 @@
   aria-label={title}
   tabindex={cockpit.editing ? 0 : -1}
   onkeydown={key}
+  onpointerdown={(e) => down(e, false)}
+  onpointermove={move}
+  onpointerup={up}
+  onpointercancel={up}
   style:left="{left}px"
   style:top="{top}px"
   style:width="{sizing?.w ?? at.w ?? width}px"
   style:--o="{at.o ?? OPACITY.start}%"
 >
-  <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <header onpointerdown={(e) => down(e, false)} onpointermove={move} onpointerup={up} onpointercancel={up}>
+  <header>
     {#if cockpit.editing}<span class="grip" aria-hidden="true"><Glyph name="grip" size={14} /></span>{/if}
     <h3>{title}</h3>
     {#if cockpit.editing}
@@ -103,7 +106,7 @@
     {#if hosted}<div class="hosted" use:host={id}></div>{/if}
     {@render children?.()}
   </div>
-  {#if cockpit.editing}<span class="corner" aria-hidden="true" onpointerdown={(e) => down(e, true)} onpointermove={move} onpointerup={up} onpointercancel={up}></span>{/if}
+  {#if cockpit.editing}<span class="corner" aria-hidden="true" onpointerdown={(e) => (e.stopPropagation(), down(e, true))}></span>{/if}
 </section>
 
 <style>
@@ -147,12 +150,17 @@
     min-height: 28px;
     padding: 6px 12px 0 14px;
   }
-  .editing header {
+  /* While editing, the whole card is the handle: no text selected, nothing inside clicked. */
+  .widget.editing {
     cursor: grab;
     touch-action: none;
+    user-select: none;
   }
-  .moving header {
+  .widget.moving {
     cursor: grabbing;
+  }
+  .editing .body {
+    pointer-events: none;
   }
   h3 {
     flex: 1;
