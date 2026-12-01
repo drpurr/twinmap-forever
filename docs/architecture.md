@@ -221,7 +221,7 @@ also serves `127.0.0.1` with no code while the new toggle is on (on by default);
 toggle off nothing listens; with it on, every panel works at `http://localhost:8765` next to the
 window.
 
-**M3 Prices (2 days).** `prices-fah.ts` (forever-ah), hourly while open, no new setting (prices
+**M3 Prices (2 days). Done with a change:** forever-ah took 9-15 s a page and failed full-house refreshes (2026-12-01), so EU and US use Umbral Market's `/items` (one request a house, item variants included, `app/src/main/prices-umbral.ts`) and KR/TW keep forever-ah (`prices-fah.ts`). The "Data by Umbral Market" credit sits beside the house name. Open: Umbral's ToS section 4 asks for written permission for automated bulk access; ask the operator before a public release. Original plan: `prices-fah.ts` (forever-ah), hourly while open, no new setting (prices
 stay on as today). Exit: AH tab, chart, alerts, shopping list and inventory value work from
 forever-ah; with the network off the tab shows the last good data.
 

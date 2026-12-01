@@ -68,6 +68,8 @@ export default {
     perStack: 'Per stack',
     // Bold, above the age of the prices. {time}: an hour, 14:05.
     pricesOf: 'Prices of {time}',
+    // A link beside the house, to the site the prices come from. {site}: its name. Kept in English: the site asks for these words.
+    credit: 'Data by {site}',
     // Below auction.tools.pricesOf, when the last download failed. {age}: auction.age.
     notUpdated: '{age}, not updated',
     // Below auction.tools.pricesOf. {time}: an hour, 15:05.
@@ -119,7 +121,7 @@ export default {
     readFromGame: '(read from the game)',
     // A checkbox: the house of the goblin towns, open to both sides.
     neutral: 'The neutral house (Booty Bay, Gadgetzan, Everlook)',
-    note: 'Prices come once an hour from Blizzard. Twinmap downloads about 350 KB for your house; nothing about you is sent.',
+    note: 'Prices come once an hour from Blizzard. Twinmap downloads about 750 KB for your house; nothing about you is sent.',
     // A button.
     show: 'Show prices',
     // Links beside auction.choose.show.
@@ -131,9 +133,9 @@ export default {
   errors: {
     noHouse: 'This house has no prices.',
     // {status}: the number of the answer of the server, as 503.
-    answered: 'prices.twinmap.app answered {status}.',
-    notPrices: 'prices.twinmap.app sent something else than prices.',
-    unreachable: 'Twinmap could not reach prices.twinmap.app.',
+    answered: 'The price site answered {status}.',
+    notPrices: 'The price site sent something else than prices.',
+    unreachable: 'Twinmap could not reach the price site.',
   },
 
   wait: {
@@ -145,7 +147,7 @@ export default {
     again: 'Try again',
     getting: 'Getting the prices',
     // {house}: auction.house.line.
-    of: 'Of {house}, from prices.twinmap.app.',
+    of: 'Of {house}.',
   },
 
   // The list on the left: short lines.

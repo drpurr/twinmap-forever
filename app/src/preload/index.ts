@@ -66,6 +66,8 @@ contextBridge.exposeInMainWorld('twinmap', {
   // The house whose prices to fetch, now and every hour; and again at once, after a failure.
   ahHouse: (region: string, house: number): Promise<void> => ipcRenderer.invoke('ah-house', region, house),
   ahAgain: (): Promise<void> => ipcRenderer.invoke('ah-again'),
+  // The site the prices come from, in the browser.
+  openPriceSite: (region: string): Promise<void> => ipcRenderer.invoke('open-price-site', region),
   // The chart's history of these keys of the house on show: the last 24 hours, and with days the last 7 days.
   ahHistory: (keys: string[], days: boolean): Promise<Record<string, History>> => ipcRenderer.invoke('ah-history', keys, days),
   // The alerts on prices of every character: told at load and at every change; one set, one removed by its name.

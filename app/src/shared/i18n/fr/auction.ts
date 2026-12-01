@@ -57,6 +57,7 @@ export default {
     perUnit: 'Prix unitaire',
     perStack: 'Prix par pile',
     pricesOf: 'Prix de {time}',
+    credit: 'Data by {site}',
     notUpdated: '{age}, non mis à jour',
     nextAround: 'prochains prix vers {time}',
   },
@@ -97,16 +98,16 @@ export default {
     readFromGame: '(lu dans le jeu)',
     // The towns by their frFR game names.
     neutral: 'L’Hôtel des ventes neutre (Baie-du-Butin, Gadgetzan, Long-guet)',
-    note: 'Les prix arrivent de Blizzard une fois par heure. Twinmap télécharge environ 350 Ko pour votre Hôtel des ventes ; rien sur vous n’est envoyé.',
+    note: 'Les prix arrivent de Blizzard une fois par heure. Twinmap télécharge environ 750 Ko pour votre Hôtel des ventes ; rien sur vous n’est envoyé.',
     show: 'Afficher les prix',
     follow: 'Suivre mon personnage',
     cancel: 'Annuler',
   },
   errors: {
     noHouse: 'Cet Hôtel des ventes n’a pas de prix.',
-    answered: 'prices.twinmap.app a répondu {status}.',
-    notPrices: 'prices.twinmap.app a envoyé autre chose que des prix.',
-    unreachable: 'Twinmap n’a pas pu joindre prices.twinmap.app.',
+    answered: 'Le site des prix a répondu {status}.',
+    notPrices: 'Le site des prix a envoyé autre chose que des prix.',
+    unreachable: 'Twinmap n’a pas pu joindre le site des prix.',
   },
 
   wait: {
@@ -116,7 +117,7 @@ export default {
     again: 'Réessayer',
     getting: 'Récupération des prix',
     // {house} first: "de HV" reads badly.
-    of: '{house}, depuis prices.twinmap.app.',
+    of: '{house}.',
   },
 
   nav: {

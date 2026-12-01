@@ -59,6 +59,7 @@ export default {
     perUnit: '每个',
     perStack: '每组',
     pricesOf: '{time}的价格',
+    credit: 'Data by {site}',
     notUpdated: '{age}，未更新',
     nextAround: '下次约{time}更新',
   },
@@ -99,16 +100,16 @@ export default {
     readFromGame: '（从游戏读取）',
     // The towns by their zhCN game names (AreaTable 35, 976, 2255).
     neutral: '中立拍卖行（藏宝海湾、加基森、永望镇）',
-    note: '价格每小时从Blizzard获取一次。Twinmap为你的拍卖行下载约350KB数据，不会发送任何关于你的信息。',
+    note: '价格每小时从Blizzard获取一次。Twinmap为你的拍卖行下载约750KB数据，不会发送任何关于你的信息。',
     show: '显示价格',
     follow: '跟随我的角色',
     cancel: '取消',
   },
   errors: {
     noHouse: '这个拍卖行没有价格。',
-    answered: 'prices.twinmap.app返回了{status}。',
-    notPrices: 'prices.twinmap.app发送的不是价格数据。',
-    unreachable: 'Twinmap无法连接到prices.twinmap.app。',
+    answered: '价格网站返回了{status}。',
+    notPrices: '价格网站发送的不是价格数据。',
+    unreachable: 'Twinmap无法连接到价格网站。',
   },
 
   wait: {
@@ -118,7 +119,7 @@ export default {
     again: '重试',
     getting: '正在获取价格',
     // {house} already starts with 拍卖行.
-    of: '{house}，来源：prices.twinmap.app。',
+    of: '{house}。',
   },
 
   nav: {

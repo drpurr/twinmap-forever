@@ -3,6 +3,7 @@
 // that hears the app on /events and asks it things on /call/<name> (main/lan.ts answers both).
 import type { LinkSnapshot } from '../../shared/link'
 import { feedbackLink } from '../../shared/feedback'
+import { priceSiteOf } from '../../shared/ah'
 import { pageOf } from '../../shared/setup'
 import { t } from '../../shared/i18n'
 
@@ -68,6 +69,10 @@ if (!inApp) {
     onPrices: on('prices'),
     ahHouse: call('ah-house', undefined),
     ahAgain: call('ah-again', undefined),
+    openPriceSite: (region: string) => {
+      window.open(priceSiteOf(region).url, '_blank', 'noopener')
+      return Promise.resolve()
+    },
     ahHistory: call('ah-history', {}),
     onAlerts: on('alerts'),
     ahAlert: call('ah-alert', undefined),

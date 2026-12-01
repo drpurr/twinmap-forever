@@ -165,7 +165,7 @@ None of these is needed. When one is installed, Twinmap shows more.
 <summary><b>Privacy</b></summary>
 
 - The app sends nothing about you. There is no account and no tracking.
-- It connects to the internet to look for a newer version of itself, on GitHub, and to fetch the prices of your auction house from prices.twinmap.app, about once an hour, asking for that house and nothing about you. In full: [docs/PRIVACY.md](docs/PRIVACY.md).
+- It connects to the internet to look for a newer version of itself, on GitHub, and to fetch the prices of your auction house from Umbral Market (EU, US) or Forever AH (KR, TW), about once an hour, asking for that house and nothing about you. In full: [docs/PRIVACY.md](docs/PRIVACY.md).
 - The map on your home network is off until you turn it on.
 - What the app keeps of your characters, their picture included, stays on your computer.
 </details>

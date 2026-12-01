@@ -6,8 +6,10 @@ This fork of Twinmap has no account, no ads and no tracking. It sends nothing ab
 
 - **Updates.** It looks for a newer version of itself among the releases of
   [drpurr/twinmap-forever](https://github.com/drpurr/twinmap-forever/releases) on GitHub.
-- **Auction House prices.** About once an hour it fetches the prices of your auction house from
-  prices.twinmap.app, asking for that house and nothing about you.
+- **Auction House prices.** About once an hour it fetches the prices of your auction house, asking
+  for that house and nothing about you: from [Umbral Market](https://umbralmarket.com/forever) for EU
+  and US, from [Forever AH](https://forever-ah.com) for KR and TW. Opening an item's chart asks the
+  same site for that item's last week.
 - **Links you open.** Feedback opens an issue on GitHub in your browser, filled with the details the
   window shows. You see every word, and nothing is posted until you post it yourself.
 

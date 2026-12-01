@@ -59,6 +59,7 @@ export default {
     perUnit: 'За штуку',
     perStack: 'За связку',
     pricesOf: 'Цены на {time}',
+    credit: 'Data by {site}',
     notUpdated: '{age}, не обновлены',
     nextAround: 'следующие около {time}',
   },
@@ -101,16 +102,16 @@ export default {
     readFromGame: '(из данных игры)',
     // The towns by their ruRU game names.
     neutral: 'Нейтральный аукционный дом (Пиратская Бухта, Прибамбасск, Круговзор)',
-    note: 'Цены приходят от Blizzard раз в час. Twinmap загружает около 350 КБ для вашего аукционного дома; о вас ничего не отправляется.',
+    note: 'Цены приходят от Blizzard раз в час. Twinmap загружает около 750 КБ для вашего аукционного дома; о вас ничего не отправляется.',
     show: 'Показать цены',
     follow: 'Следовать за моим персонажем',
     cancel: 'Отмена',
   },
   errors: {
     noHouse: 'Для этого аукционного дома нет цен.',
-    answered: 'Сервер prices.twinmap.app ответил: {status}.',
-    notPrices: 'Сервер prices.twinmap.app прислал что-то другое вместо цен.',
-    unreachable: 'Twinmap не удалось связаться с сервером prices.twinmap.app.',
+    answered: 'Сайт цен ответил: {status}.',
+    notPrices: 'Сайт цен прислал что-то другое вместо цен.',
+    unreachable: 'Twinmap не удалось связаться с сайтом цен.',
   },
 
   wait: {
@@ -120,7 +121,7 @@ export default {
     again: 'Повторить',
     getting: 'Загрузка цен',
     // {house} first, so it needs no case.
-    of: '{house}, с сервера prices.twinmap.app.',
+    of: '{house}.',
   },
 
   nav: {

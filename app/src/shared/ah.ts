@@ -1,12 +1,11 @@
 // The Auction House section (M18-F7): which house the character sells at, its prices as
-// prices.twinmap.app has them (written every hour by server/prices/prices.ts), the game's
+// Umbral Market or forever-ah.com have them (main/prices-umbral.ts, main/prices-fah.ts), the game's
 // categories, the names of the kinds of an item, and the search over them.
 import type { ItemFacts } from './items'
 import { fold } from './search'
 import { readTable, type Table } from './wdc5'
 import { t } from './i18n'
 
-export const PRICES_URL = 'https://prices.twinmap.app/prices'
 export const REGIONS = ['EU', 'US', 'KR', 'TW'] as const
 export type Region = (typeof REGIONS)[number]
 
@@ -102,11 +101,15 @@ export interface PricesTold {
   error: string | null
 }
 
+/** The site the prices of a region come from, as the tab credits it: Umbral Market for EU and US (main/prices-umbral.ts), forever-ah.com for the rest (main/prices-fah.ts). */
+export const priceSiteOf = (region: string): { name: string; url: string } =>
+  ['eu', 'us'].includes(region.toLowerCase()) ? { name: 'Umbral Market', url: 'https://umbralmarket.com/forever' } : { name: 'Forever AH', url: 'https://forever-ah.com' }
+
 /** How many days the app keeps what came from Blizzard's API at most: the chart goes back 7 (the terms would allow 30, design/product.md). */
 export const KEEP_DAYS = 8
 
-/** When the next prices should be on the bucket: an hour after the snapshot, and the time the hourly Action takes. */
-export const nextPrices = (snapshot: string): number => Date.parse(snapshot) + 75 * 60_000
+/** When the next prices should be on the site: an hour after the snapshot, and a few minutes more. */
+export const nextPrices = (snapshot: string): number => Date.parse(snapshot) + 65 * 60_000
 
 // The history of the prices (M18-F9), as server/prices/prices.ts writes it beside the listing.
 

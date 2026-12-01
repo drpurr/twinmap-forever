@@ -159,7 +159,7 @@ test('no long or middle dash in any language', () => {
 })
 
 // The words that stay as they are in every language: names of the app, of the game and of other addons and sites.
-const NAMES = /\b(Twinmap Forever|Twinmap|World of Warcraft: Forever|World of Warcraft|Forever|CurseForge|GitHub|QuestieDB|Questie|Shortest Path Forever|Shortest Path|Battle\.net|Blizzard Entertainment|Blizzard|Electron|Ctrl|Esc)\b/g
+const NAMES = /\b(Twinmap Forever|Twinmap|World of Warcraft: Forever|World of Warcraft|Forever|CurseForge|GitHub|QuestieDB|Questie|Shortest Path Forever|Shortest Path|Battle\.net|Blizzard Entertainment|Blizzard|Electron|Umbral Market|Forever AH|Ctrl|Esc)\b/g
 // Pages the player never sees: the trial page of the controls.
 const UNSEEN = new Set(['Kit.svelte'])
 const RENDERER = join(__dirname, '..', '..', 'renderer', 'src')

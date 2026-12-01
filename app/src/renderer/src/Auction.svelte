@@ -7,7 +7,7 @@
   // as approved on design/ah/mock.html (design/ui.md, section 5). The game's categories on the left,
   // a row for each item with its kinds, the page of an item with what is on sale cheapest first, a
   // search that forgives a letter, and the line Blizzard's terms ask for. Data: shared/ah.ts.
-  import { afterCut, ahItems, ALERT_WHEN, alertLowest, type Alert, type AlertWhen, categoriesOf, disenchantOf, disenchantValue, houseLine, houseNumber, lowestOf, nextPrices, countsAt, ownedOf, priceOf, suffixOf, REGIONS, rulesetName, rulesetOf, RULESETS, search, sideName, type AhItem, type AhNames, type Category, type History, type Home, type House, type HouseHints, type Kind, type Listing, type Owned, type OwnedPlace, type PricesTold, type Region, type Side } from '../../shared/ah'
+  import { afterCut, ahItems, ALERT_WHEN, alertLowest, type Alert, type AlertWhen, categoriesOf, disenchantOf, disenchantValue, houseLine, houseNumber, lowestOf, priceSiteOf, nextPrices, countsAt, ownedOf, priceOf, suffixOf, REGIONS, rulesetName, rulesetOf, RULESETS, search, sideName, type AhItem, type AhNames, type Category, type History, type Home, type House, type HouseHints, type Kind, type Listing, type Owned, type OwnedPlace, type PricesTold, type Region, type Side } from '../../shared/ah'
   import { coins, QUALITY_TEXT as QUALITY_COLORS, typeOf, type ItemFacts } from '../../shared/items'
   import type { Known } from '../../shared/characters'
   import type { Sheets } from '../../shared/sheet'
@@ -226,6 +226,10 @@
   }
 </script>
 
+<!-- The site the prices come from, as it asks to be credited where its prices show (auction.tools.credit). -->
+{#snippet credit(region: string)}
+  <button class="credit" onclick={() => void window.twinmap.openPriceSite(region)}>{t('auction.tools.credit', { site: priceSiteOf(region).name })} &#8599;</button>
+{/snippet}
 {#snippet money(copper: number | null | undefined)}
   {#if copper}{#each coins(Math.round(copper)) as [n, coin] (coin)}{n}<i class="coin {coin}"></i>{/each}{:else}<span class="off">-</span>{/if}
 {/snippet}
@@ -451,7 +455,7 @@
           {#if prices?.error}<span class="bad" title={prices.error}>{t('auction.tools.notUpdated', { age: age(old) })}</span>{:else if now < nextPrices(listing.snapshot)}{t('auction.tools.nextAround', { time: clock(snapshot + 3_600_000) })}{:else}{age(old)}{/if}
         </div>
       {/if}
-      {#if house}<button class="pickhouse" aria-expanded={choosing} onclick={() => (choosing ? (choosing = false) : startChoosing())}>{houseLine(house)}</button>{/if}
+      {#if house}<button class="pickhouse" aria-expanded={choosing} onclick={() => (choosing ? (choosing = false) : startChoosing())}>{houseLine(house)}</button>{@render credit(house.region)}{/if}
     </div>
   </div>
   {#if filtersOpen}
@@ -498,7 +502,7 @@
             <button class="btn" onclick={() => window.twinmap.ahAgain()}>{t('auction.wait.again')}</button>
           {:else}
             <h2>{t('auction.wait.getting')}</h2>
-            <p>{t('auction.wait.of', { house: houseLine(house) })}</p>
+            <p>{t('auction.wait.of', { house: houseLine(house) })} {@render credit(house.region)}</p>
           {/if}
         </div>
       </div>
@@ -626,6 +630,15 @@
   }
   .when .bad {
     color: var(--objective);
+  }
+  .credit {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: var(--t-small);
+    color: var(--gold);
+    text-decoration: underline;
+    cursor: pointer;
   }
   .pickhouse {
     height: 30px;

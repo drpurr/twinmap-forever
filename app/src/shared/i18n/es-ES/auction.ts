@@ -57,6 +57,7 @@ export default {
     perUnit: 'Por unidad',
     perStack: 'Por montón',
     pricesOf: 'Precios de las {time}',
+    credit: 'Data by {site}',
     notUpdated: '{age}, sin actualizar',
     nextAround: 'próximos sobre las {time}',
   },
@@ -97,16 +98,16 @@ export default {
     readFromGame: '(leído del juego)',
     // The towns by their game names (GS POSTMASTER_LETTER_*).
     neutral: 'La casa de subastas neutral (Bahía del Botín, Gadgetzan, Vista Eterna)',
-    note: 'Los precios llegan de Blizzard una vez por hora. Twinmap descarga unos 350 KB para tu casa de subastas; no se envía nada sobre ti.',
+    note: 'Los precios llegan de Blizzard una vez por hora. Twinmap descarga unos 750 KB para tu casa de subastas; no se envía nada sobre ti.',
     show: 'Mostrar precios',
     follow: 'Seguir a mi personaje',
     cancel: 'Cancelar',
   },
   errors: {
     noHouse: 'Esta casa de subastas no tiene precios.',
-    answered: 'prices.twinmap.app ha respondido con el código {status}.',
-    notPrices: 'prices.twinmap.app ha enviado algo que no son precios.',
-    unreachable: 'Twinmap no ha podido conectar con prices.twinmap.app.',
+    answered: 'El sitio de precios ha respondido con el código {status}.',
+    notPrices: 'El sitio de precios ha enviado algo que no son precios.',
+    unreachable: 'Twinmap no ha podido conectar con el sitio de precios.',
   },
 
   wait: {
@@ -116,7 +117,7 @@ export default {
     again: 'Reintentar',
     getting: 'Obteniendo los precios',
     // {house} first: "De Subastas 2" reads badly.
-    of: '{house}, desde prices.twinmap.app.',
+    of: '{house}.',
   },
 
   nav: {

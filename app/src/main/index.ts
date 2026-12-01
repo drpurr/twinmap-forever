@@ -49,7 +49,7 @@ import { planAskFrom, type PlanLeg, type PlanWork } from '../shared/plan'
 import { farAskFrom, trackAskFrom, walkAskFrom, type Far, type FarAsk, type Floors, type TrackAsk, type WalkAsk, type WalkPath } from '../shared/walk'
 import { startPrices } from './prices'
 import { startAlerts } from './alerts'
-import type { Listing } from '../shared/ah'
+import { priceSiteOf, type Listing } from '../shared/ah'
 
 const captureReady = loadCapture().catch((error) => `capture: ${describe(error)}`)
 
@@ -512,7 +512,7 @@ function createWindow(): void {
     tellKept()
   })
   // The prices of the auction house the window shows (M18-F7): asked for by the window, which knows
-  // the house, and kept beside the settings. TWINMAP_PRICES, for trials, names another address.
+  // the house, and kept beside the settings.
   // Alerts on those prices (M18-F10), checked at every new listing; a met one goes to the game too when asked (sendParts, below).
   const alerts = startAlerts(join(app.getPath('userData'), 'alerts.json'), (all) => {
     if (!win.isDestroyed()) win.webContents.send('alerts', all)
@@ -523,7 +523,7 @@ function createWindow(): void {
     if (!win.isDestroyed()) win.webContents.send('prices', told)
     lan?.tell('prices', told)
     if (told.listing !== checked) alerts.check((checked = told.listing))
-  }, process.env.TWINMAP_PRICES)
+  })
   win.webContents.on('did-finish-load', () => {
     win.webContents.send('prices', prices.told())
     win.webContents.send('alerts', alerts.all())
@@ -575,6 +575,8 @@ function createWindow(): void {
     return ask ? walks.track(ask) : Promise.resolve(null)
   })
   ipcMain.handle('open-curseforge', (_event, addon: unknown) => shell.openExternal(pageOf(addon)))
+  // The site the prices of a region come from, credited beside the house (auction.tools.credit).
+  ipcMain.handle('open-price-site', (_event, region: unknown) => typeof region === 'string' && shell.openExternal(priceSiteOf(region).url))
   // Feedback: an issue on GitHub or a letter in the player's mail program, and no other address.
   ipcMain.handle('open-feedback', (_event, way: unknown, details: unknown) => {
     const link = feedbackLink(way, details)
@@ -1208,6 +1210,7 @@ function createWindow(): void {
     clearInterval(look)
     ipcMain.removeHandler('choose-game-folder')
     ipcMain.removeHandler('open-curseforge')
+    ipcMain.removeHandler('open-price-site')
     ipcMain.removeHandler('open-feedback')
     ipcMain.removeHandler('set-on-top')
     ipcMain.removeHandler('set-zoom')

@@ -58,6 +58,7 @@ export default {
     perUnit: '개당',
     perStack: '묶음당',
     pricesOf: '{time} 기준 가격',
+    credit: 'Data by {site}',
     notUpdated: '{age}, 갱신되지 않음',
     nextAround: '다음 갱신 {time}경',
   },
@@ -99,7 +100,7 @@ export default {
     readFromGame: '(게임에서 읽음)',
     // The towns by their koKR game names (AreaTable 35, 976, 2255).
     neutral: '중립 경매장 (무법항, 가젯잔, 눈망루 마을)',
-    note: '가격은 Blizzard에서 1시간마다 받아 옵니다. Twinmap은 이 경매장에 대해 약 350KB를 내려받으며, 플레이어에 관한 정보는 보내지 않습니다.',
+    note: '가격은 Blizzard에서 1시간마다 받아 옵니다. Twinmap은 이 경매장에 대해 약 750KB를 내려받으며, 플레이어에 관한 정보는 보내지 않습니다.',
     show: '가격 보기',
     follow: '내 캐릭터에 맞추기',
     cancel: '취소',
@@ -107,9 +108,9 @@ export default {
   errors: {
     noHouse: '이 경매장의 가격이 없습니다.',
     // After a colon: no particle on the number.
-    answered: 'prices.twinmap.app 응답: {status}.',
-    notPrices: 'prices.twinmap.app에서 가격이 아닌 다른 데이터를 보냈습니다.',
-    unreachable: 'Twinmap이 prices.twinmap.app에 연결할 수 없습니다.',
+    answered: '가격 사이트 응답: {status}.',
+    notPrices: '가격 사이트에서 가격이 아닌 다른 데이터를 보냈습니다.',
+    unreachable: 'Twinmap이 가격 사이트에 연결할 수 없습니다.',
   },
 
   wait: {
@@ -119,7 +120,7 @@ export default {
     again: '다시 시도',
     getting: '가격 불러오는 중',
     // Labels with colons, so {house} needs no particle.
-    of: '대상: {house}, 출처: prices.twinmap.app.',
+    of: '대상: {house}.',
   },
 
   nav: {

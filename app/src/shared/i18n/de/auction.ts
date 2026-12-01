@@ -57,6 +57,7 @@ export default {
     perUnit: 'Pro Einheit',
     perStack: 'Pro Stapel',
     pricesOf: 'Preise von {time}',
+    credit: 'Data by {site}',
     notUpdated: '{age}, nicht aktualisiert',
     nextAround: 'nächste gegen {time}',
   },
@@ -97,16 +98,16 @@ export default {
     readFromGame: '(aus dem Spiel gelesen)',
     // The towns by their deDE game names, which are the English ones (GS POSTMASTER_LETTER_*).
     neutral: 'Das neutrale Auktionshaus (Booty Bay, Gadgetzan, Everlook)',
-    note: 'Die Preise kommen einmal pro Stunde von Blizzard. Twinmap lädt etwa 350 KB für Euer Auktionshaus herunter; über Euch wird nichts gesendet.',
+    note: 'Die Preise kommen einmal pro Stunde von Blizzard. Twinmap lädt etwa 750 KB für Euer Auktionshaus herunter; über Euch wird nichts gesendet.',
     show: 'Preise anzeigen',
     follow: 'Meinem Charakter folgen',
     cancel: 'Abbrechen',
   },
   errors: {
     noHouse: 'Für dieses Auktionshaus gibt es keine Preise.',
-    answered: 'prices.twinmap.app hat mit {status} geantwortet.',
-    notPrices: 'prices.twinmap.app hat etwas anderes als Preise gesendet.',
-    unreachable: 'Twinmap konnte prices.twinmap.app nicht erreichen.',
+    answered: 'Die Preis-Website hat mit {status} geantwortet.',
+    notPrices: 'Die Preis-Website hat etwas anderes als Preise gesendet.',
+    unreachable: 'Twinmap konnte die Preis-Website nicht erreichen.',
   },
 
   wait: {
@@ -115,7 +116,7 @@ export default {
     worksAsBefore: 'Alles andere in Twinmap funktioniert wie bisher.',
     again: 'Erneut versuchen',
     getting: 'Preise werden geladen',
-    of: 'Für {house}, von prices.twinmap.app.',
+    of: 'Für {house}.',
   },
 
   nav: {
