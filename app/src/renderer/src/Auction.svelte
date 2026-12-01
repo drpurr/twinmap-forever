@@ -18,7 +18,7 @@
   import { AUCTION } from '../../shared/workspaces'
   import { TILES } from './web'
   import { around, clock, langTag, num, t, type Key } from '../../shared/i18n'
-  import { frame, section } from './frame.svelte'
+  import { frame, section } from './cockpit.svelte'
   import { chosen as clicked } from './item-tip.svelte'
   // In panels (M20-F9): this is the search (the tools, the categories, the list); the page of an item, My items and Alerts
   // are sections of their own whose home is here, shown in place of the list as before, until a panel of the open

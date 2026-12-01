@@ -32,7 +32,6 @@ import { startLog } from './log'
 import type { Answer, Asked, Sources } from './questie-worker'
 import startQuestieWorker from './questie-worker?nodeWorker'
 import { langFor, langNow, offerAll, offered, planned, setLang, t } from '../shared/i18n'
-import { workspacesOf } from '../shared/workspaces'
 import { layoutsOf } from '../shared/layouts'
 import { addonHearsFonts, addonsFolder, askLangOf, newsSinceOf, readSettings, setupStatus, writeSettings } from './setup'
 import { planLegsFrom, tripChanged, tripOf } from './trip'
@@ -939,14 +938,7 @@ function createWindow(): void {
   // The window after the update closed, never asked again: with Done the language shown is kept, with the cross the
   // app stays in English, as it was before the update.
   // What's new closed (WhatsNew.svelte): this version's news are seen, and show again only from Settings.
-  // The workspaces as the window laid them out (M20): kept as they are, for the next start. Not told back to the page,
-  // which has them already.
-  ipcMain.handle('set-workspaces', (_event, kept: unknown) => {
-    const spaces = workspacesOf(kept)
-    if (!spaces) return
-    settings.workspaces = spaces
-    writeSettings(settingsFile, settings)
-  })
+
   // The layouts of the cockpit as the window left them: kept for the next start, not told back to the page.
   ipcMain.handle('set-layouts', (_event, kept: unknown) => {
     const laid = layoutsOf(kept)

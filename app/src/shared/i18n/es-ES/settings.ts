@@ -138,7 +138,7 @@ export default {
     follow: 'Activar o desactivar Seguir',
     north: 'El mapa gira con tu personaje, o el norte arriba',
     side: 'Mapa al otro lado del panel',
-    spaces: 'Las secciones de arriba, de izquierda a derecha',
+    spaces: 'Las disposiciones, en el orden de su menú',
     fullScreen: 'Pantalla completa',
     ctrl: 'Ctrl',
     zoom: 'Tamaño del texto, también Ctrl y la rueda fuera del mapa',

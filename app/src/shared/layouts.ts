@@ -50,7 +50,7 @@ export function defaultLayouts(names: { questing: string; dungeon: string }): La
   return {
     version: LAYOUTS_VERSION,
     layouts: [
-      { id: 'questing', name: names.questing, timeline: 'bottom', widgets: { next: { x: 0.015, y: 0.1 }, attention: { x: 0.015, y: 0.32 }, quests: { x: 0.78, y: 0.1 }, nearby: { x: 0.78, y: 0.56 } } },
+      { id: 'questing', name: names.questing, timeline: 'bottom', widgets: { next: { x: 0.015, y: 0.1 }, attention: { x: 0.015, y: 0.32 }, quests: { x: 0.745, y: 0.1 }, nearby: { x: 0.745, y: 0.56 } } },
       { id: 'dungeon', name: names.dungeon, timeline: 'bottom', widgets: { party: { x: 0.015, y: 0.1 }, floors: { x: 0.015, y: 0.42 }, bosses: { x: 0.8, y: 0.1 } } },
     ],
     current: 'questing',

@@ -27,8 +27,11 @@
   import { newsFor, type Go } from '../../shared/news'
   import FirstRun from './FirstRun.svelte'
   import Glyph from './Glyph.svelte'
-  import { add as addPanel, create as createSpace, edit, frame, layout, mount, move as moveSpace, nameOf, nowOver, offer, open as openSpace, PART_DRAG, reach, remove as removeSpace, rename as renameSpace, reset as resetSpace, restore as restoreSpaces, section, setMapRight, titleOf, unmount } from './frame.svelte'
-  import { CHARACTER, MOST, NAME_MOST } from '../../shared/workspaces'
+  import { cockpit, current as currentLayout, edit, game, reach, section, show as showLayout, start as startLayouts, stashIn, type View } from './cockpit.svelte'
+  import { CHARACTER } from '../../shared/workspaces'
+  import { lineOf, type Station } from '../../shared/timeline'
+  import Cockpit from './Cockpit.svelte'
+  import LayoutMenu from './LayoutMenu.svelte'
   import Logo from './Logo.svelte'
   import Map from './Map.svelte'
   import { drop, gone, opened, screen } from './motion'
@@ -200,9 +203,6 @@
   // The Guide panel is there only with a guide addon in the game: its folder among the AddOns (the game closed too), or
   // the addon of Twinmap telling one. Not known yet (setup not told), nothing is taken away.
   const guideOffered = $derived(!!setup?.guides?.length || guide !== undefined)
-  $effect(() => {
-    if (setup) offer('guide', guideOffered)
-  })
   // Where an arrow points with no guide behind it (M14-F6): TomTom's arrow or the game's map pin, only on the map, as a
   // guide's target with no steps. A guide read with a target of its own wins, also when it sends that target to TomTom.
   const waypoint = $derived(live ? waypointFrom(link?.state.sections.waypoint) : null)
@@ -295,102 +295,54 @@
   const mapReady = $derived(tiles?.state === 'ready')
   const insideReady = $derived(tiles?.state === 'ready' && !!tiles.interiors && !tiles.interiors.problem)
   let wrong = $state('') // what was wrong with the folder the player picked
-  // The panel closes at any size: closed, it lies over a corner of the map and shows the next stop
-  // and nothing else, and what stands at the foot of the map is lifted by its closed height. On a
-  // small screen (a phone, either way up) it lies over the map open too, and starts closed; on a
-  // larger one it starts as it was left.
+  // A small screen (a phone, either way up): the widgets are a list in a sheet over the foot of the map.
   const SMALL = '(max-width: 760px), (max-height: 500px)'
-  let panelOpen = $state(!matchMedia(SMALL).matches && localStorage.getItem('panel') !== 'closed')
   let small = $state(matchMedia(SMALL).matches)
   matchMedia(SMALL).addEventListener('change', (e) => (small = e.matches))
-  // The workspaces (M20, frame.svelte.ts): made once the frame and the stash of the sections are there, from what the
-  // app's window kept. Closed, or on a small screen, Now lies over the map, as it did before them.
-  let frameBox = $state<HTMLElement>()
+  // The cockpit (cockpit.svelte.ts): the layouts the window kept, once setup is known; the stash of the sections.
   let stashBox = $state<HTMLElement>()
   const setupKnown = $derived(setup !== null)
   $effect(() => {
-    if (!frameBox || !stashBox || !setupKnown) return
-    const [root, held] = [frameBox, stashBox]
-    untrack(() => mount(root, held, setup?.workspaces))
-    return unmount
+    if (setupKnown) untrack(() => startLayouts(setup?.layouts))
   })
   $effect(() => {
-    const over = !panelOpen || small
-    untrack(() => nowOver(over))
+    if (stashBox) stashIn(stashBox)
   })
-  // Now closes, and lies over the map, only beside it as the app was before the workspaces (frame.paired) and while the
-  // layout is locked; in any other layout it is a panel as the others, closed with Edit layout.
-  const nowShut = $derived(!panelOpen && frame.paired && !frame.editing)
-  const nowAbove = $derived((!panelOpen || small) && frame.paired && !frame.editing)
-  // Ctrl with 1 to 6: the workspaces by their place among the tabs. Ctrl and E: Edit layout, on and off.
-  function spaceKey(e: KeyboardEvent): void {
+  // What the game tells: in an instance the app may switch layout by itself; in a fight the widgets fade.
+  $effect(() => {
+    const inside = pos?.inst !== undefined, fight = !!pos?.combat
+    untrack(() => game(inside, fight))
+  })
+  // Ctrl and E: Edit layout. Ctrl with 1 to 9: the layouts by their place in the menu.
+  function layoutKey(e: KeyboardEvent): void {
     if (!e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || onSetup !== false) return
     if (e.key === 'e' || e.key === 'E') {
       e.preventDefault()
       onSettings = false
-      edit(!frame.editing)
+      edit(!cockpit.editing)
       return
     }
-    const n = Number(e.key)
-    if (!Number.isInteger(n) || n < 1 || n > frame.spaces.length) return
+    const n = Number(e.key), l = cockpit.layouts?.layouts[n - 1]
+    if (!Number.isInteger(n) || !l) return
     e.preventDefault()
     onSettings = false
-    openSpace(n - 1)
+    showLayout(l.id)
   }
-  // The bar of Edit layout: the list of Add panel open, the question before Restore default workspaces.
-  let adding = $state(false)
-  let sure = $state(false)
-  // The workspaces at the top, while the layout is unlocked: the one whose name is a field, the one asked about before it
-  // is deleted, the one dragged and where it would land (before or after the tab under the pointer).
-  let naming = $state<string | null>(null)
-  let deleting = $state<string | null>(null)
-  let dragged = $state<number | null>(null)
-  let landing = $state<{ at: number; after: boolean } | null>(null)
-  // The glyph of a default workspace; one the player made has the first letter of its name.
-  const SPACE_GLYPHS: Record<string, 'pin' | 'bag' | 'coins'> = { map: 'pin', character: 'bag', ah: 'coins' }
-  const letterOf = (name: string): string => ([...name][0] ?? '').toLocaleUpperCase()
-  $effect(() => {
-    if (frame.editing) return
-    deleting = dragged = null
-    landing = null
-  })
-  function named(i: number, value: string | null): void {
-    if (naming === null) return
-    naming = null
-    if (value !== null) renameSpace(i, value)
+  // The tabs at the top: the map with its widgets, Character, the Auction House.
+  const VIEWS: { id: View; glyph: 'pin' | 'bag' | 'coins'; name: () => string }[] = [
+    { id: 'map', glyph: 'pin', name: () => t('app.top.map') },
+    { id: 'character', glyph: 'bag', name: () => t('app.top.character') },
+    { id: 'ah', glyph: 'coins', name: () => t('app.top.auctionHouse') },
+  ]
+  // The floors of the dungeon on the map (Map.svelte), for the Floor widget.
+  let floors = $state({ levels: 0, upTo: 0, open: false })
+  // The timeline: the dungeon's bosses, the guide's steps or the route's stops (shared/timeline.ts).
+  const line = $derived(lineOf(pos?.inst?.id, live ? link?.state.sections.kills : undefined, guide, route, { killed: t('app.layout.killed'), next: t('app.layout.nextBoss') }))
+  function station(s: Station): void {
+    if (s.go?.kind === 'floor') mapView?.showFloor(s.go.level)
+    else if (s.go?.kind === 'place') mapView?.goToPlace(s.go.at, s.name)
+    else if (s.go?.kind === 'stop') mapView?.goTo({ continent: s.go.stop.continent, at: s.go.stop.at, title: s.go.stop.name })
   }
-  function chosen(node: HTMLInputElement): void {
-    node.focus()
-    node.select()
-  }
-  function spaceDrag(e: DragEvent, i: number): void {
-    if (!frame.editing || !e.dataTransfer) return
-    e.dataTransfer.setData('application/x-twinmap-workspace', String(i))
-    e.dataTransfer.effectAllowed = 'move'
-    dragged = i
-  }
-  function spaceOver(e: DragEvent, i: number): void {
-    if (dragged === null) return
-    e.preventDefault()
-    const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
-    landing = { at: i, after: e.clientX > r.left + r.width / 2 }
-  }
-  function spaceDrop(e: DragEvent): void {
-    if (dragged === null || !landing) return
-    e.preventDefault()
-    const to = landing.at + (landing.after ? 1 : 0)
-    moveSpace(dragged, to > dragged ? to - 1 : to)
-    dragged = landing = null
-  }
-  function togglePanel(): void {
-    panelOpen = !panelOpen
-    if (!matchMedia(SMALL).matches) localStorage.setItem('panel', panelOpen ? 'open' : 'closed')
-  }
-  let panelHeight = $state(0)
-  let peek = $state(0)
-  $effect(() => {
-    if (nowShut) peek = panelHeight
-  })
   async function choose(): Promise<void> {
     wrong = (await window.twinmap.chooseGameFolder()) ?? ''
   }
@@ -406,62 +358,29 @@
   }
 </script>
 
-<svelte:window onwheel={wheel} onkeydown={spaceKey} />
+<svelte:window onwheel={wheel} onkeydown={layoutKey} />
 
 {#if opening}
   <div class="opening" out:fade={opened}><Logo size={96} stacked /></div>
 {/if}
 
 <!-- The top row is the window's title bar too: it drags the window, a double click maximizes it. -->
-<header class="top" class:editing={frame.editing}>
+<header class="top" class:editing={cockpit.editing}>
   {#if onSetup === false}
     <Picker known={characters} {shown} {now} onpick={(key) => (picked = key)} onforget={(key) => void window.twinmap.forgetSheet(key)} />
   {/if}
   {#if !onSetup}
-    <nav aria-label={t('app.top.sections')} class:editing={frame.editing && frame.spaces.length > 1} class:many={frame.spaces.length > 3}>
-      {#each frame.spaces as space, i (space.id)}
-        {@const name = nameOf(space)}
-        {@const glyph = SPACE_GLYPHS[space.id]}
-        {#if naming === space.id}
-          <span class="tab naming" aria-current={frame.open === i ? 'page' : undefined}>
-            {#if glyph}<Glyph name={glyph} size={18} />{:else}<span class="letter" aria-hidden="true">{letterOf(name)}</span>{/if}
-            <input value={name} maxlength={NAME_MOST} aria-label={t('app.layout.rename')} use:chosen onblur={(e) => named(i, e.currentTarget.value)} onkeydown={(e) => (e.key === 'Enter' ? named(i, e.currentTarget.value) : e.key === 'Escape' ? named(i, null) : undefined)} />
-          </span>
-        {:else}
-          <!-- Its name gives first: Auction House, then AH, then the glyph alone with the others. A name the player wrote, or a
-               workspace they made, is the first letter of it alone. -->
-          <button
-            class="tab"
-            class:dragged={dragged === i}
-            class:before={landing?.at === i && !landing.after}
-            class:after={landing?.at === i && landing.after}
-            title={name}
-            aria-label={name}
-            aria-current={frame.open === i ? 'page' : undefined}
-            draggable={frame.editing}
-            ondragstart={(e) => spaceDrag(e, i)}
-            ondragover={(e) => spaceOver(e, i)}
-            ondragleave={() => landing?.at === i && (landing = null)}
-            ondrop={spaceDrop}
-            ondragend={() => (dragged = landing = null)}
-            ondblclick={() => frame.editing && (naming = space.id)}
-            onclick={() => ((onSettings = false), openSpace(i))}
-            >{#if glyph}<Glyph name={glyph} size={18} />{:else}<span class="letter" aria-hidden="true">{letterOf(name)}</span>{/if}{#if space.id === 'ah' && !space.name}<span class="word long">{t('app.top.auctionHouse')}</span><span class="word short">{t('app.top.auctionHouseShort')}</span>{:else}<span class="word">{name}</span>{/if}</button
-          >
-        {/if}
-        {#if frame.editing && frame.spaces.length > 1 && naming !== space.id}
-          <button class="unspace" title={t('app.layout.deleteSpace')} aria-label="{t('app.layout.deleteSpace')}: {name}" onclick={() => ((sure = adding = false), (deleting = space.id))}><Glyph name="close" size={12} /></button>
-        {/if}
+    <nav aria-label={t('app.top.sections')}>
+      {#each VIEWS as v (v.id)}
+        <button class="tab" title={v.name()} aria-label={v.name()} aria-current={cockpit.view === v.id ? 'page' : undefined} onclick={() => ((onSettings = false), edit(false), (cockpit.view = v.id))}
+          ><Glyph name={v.glyph} size={18} />{#if v.id === 'ah'}<span class="word long">{t('app.top.auctionHouse')}</span><span class="word short">{t('app.top.auctionHouseShort')}</span>{:else}<span class="word">{v.name()}</span>{/if}</button
+        >
       {/each}
-      {#if frame.editing}
-        {@const most = frame.spaces.length >= MOST}
-        {@const say = most ? t('app.layout.spacesMost', { most: MOST }) : t('app.layout.newSpace')}
-        <button class="tab new" title={say} aria-label={say} disabled={most} onclick={() => ((onSettings = false), (naming = createSpace() ?? null))}><Glyph name="plus" size={16} /></button>
-      {/if}
     </nav>
-    {#if onSetup === false}
+    {#if onSetup === false && cockpit.view === 'map' && !small}
       {@const editName = t('app.layout.edit', { ctrl: t('settings.keys.ctrl') })}
-      <button class="edit" title={editName} aria-label={editName} aria-pressed={frame.editing} onclick={() => ((onSettings = false), edit(!frame.editing))}><Glyph name="layout" size={18} /></button>
+      <LayoutMenu />
+      <button class="edit" title={editName} aria-label={editName} aria-pressed={cockpit.editing} onclick={() => ((onSettings = false), edit(!cockpit.editing))}><Glyph name="layout" size={18} /><span class="word">{t('app.layout.editKey')}</span></button>
     {/if}
   {/if}
   {#if onSetup === false && mapReady}
@@ -511,42 +430,30 @@
   <Settings {setup} {tiles} onback={() => (onSettings = false)} onfeedback={() => (onFeedback = true)} onfirstrun={() => ((onSettings = false), (onSetup = true))} onnews={() => (newsAll = true)} />
 {/if}
 {#if onSetup === false}
-<!-- The workspaces; the sections made once, in the stash until a panel of the open workspace takes them (frame.svelte.ts). -->
-{#if frame.editing}
-  <!-- Edit layout: what can be done while the open workspace is unlocked. -->
-  <div class="editbar" role="toolbar" aria-label={t('app.layout.editKey')} in:fly={drop(8)}>
-    {#if deleting !== null}
-      {@const gone = frame.spaces.findIndex((s) => s.id === deleting)}
-      <span class="hint">{t('app.layout.deleteSure', { name: gone >= 0 ? nameOf(frame.spaces[gone]!) : '' })}</span>
-      <button class="btn" onclick={() => (removeSpace(gone), (deleting = null))}>{t('app.layout.deleteYes')}</button>
-      <button class="btn" onclick={() => (deleting = null)}>{t('app.layout.deleteNo')}</button>
-    {:else if sure}
-      <span class="hint">{t('app.layout.restoreSure')}</span>
-      <button class="btn" onclick={() => ((sure = false), restoreSpaces())}>{t('app.layout.restoreYes')}</button>
-      <button class="btn" onclick={() => (sure = false)}>{t('app.layout.restoreNo')}</button>
-    {:else}
-      <span class="hint">{t('app.layout.hint')} {t('app.layout.hintSpaces')}</span>
-      <span class="adding">
-        <button class="btn" title={t('app.layout.addPanel')} aria-expanded={adding} disabled={!frame.missing.length} onclick={() => (adding = !adding)}><Glyph name="plus" /><span>{t('app.layout.addPanel')}</span></button>
-        {#if adding && frame.missing.length}
-          <ul class="menu" in:fly={drop()}>
-            {#each frame.missing as id (id)}
-              <li><button class="item" onclick={() => ((adding = false), addPanel(id))}>{titleOf(id)}</button></li>
-            {/each}
-          </ul>
-        {/if}
-      </span>
-      <button class="btn" title={t('app.layout.reset')} onclick={() => ((adding = false), resetSpace())}><span>{t('app.layout.reset')}</span></button>
-      <button class="btn" title={t('app.layout.restore')} onclick={() => ((adding = false), (deleting = null), (sure = true))}><span>{t('app.layout.restore')}</span></button>
-    {/if}
-    <button class="btn done" onclick={() => ((adding = sure = false), (deleting = null), edit(false))}><Glyph name="check" />{t('app.layout.done')}</button>
-  </div>
-{/if}
-<div class="work" class:editing={frame.editing} class:shut={nowShut} class:map-right={layout.mapRight} in:fade={screen} style:--peek="{peek}px" bind:this={frameBox}></div>
+<!-- The cockpit: the map and its widgets, or Character, or the Auction House; the sections made once, in the stash until
+     a host of the cockpit takes them (cockpit.svelte.ts). -->
+<div class="work" in:fade={screen}>
+  <Cockpit {small} {group} inst={pos?.inst?.id} kills={live ? link?.state.sections.kills : undefined} {floors} onfloor={(level) => mapView?.showFloor(level)} {line} onstation={station} xp={xp ? { percent: xp.percent, rested: xp.rested } : null} xpText={char ? (xp ? `${t('app.panel.levelPercent', { level: char.level, percent: Math.floor(xp.percent) })} \u00b7 ${t('app.panel.xp', { xp: num(char.xp!), max: num(char.max!) })}` : t('app.panel.level', { level: char.level })) : ''} />
+  {#if (inGame && shown && !shown.live) || npc}
+    <!-- Over the map's corner: another character than the one in game, and the panel of an NPC clicked on the map. -->
+    <div class="floats">
+      {#if inGame && shown && !shown.live}
+        {@const showing = around('app.panel.showing', 'name')}
+        <p class="viewing" role="status">
+          <span>{showing[0]}<b style:color={shown.color}>{shown.key}</b>{showing[1]}</span>
+          <button class="btn back" onclick={() => (picked = null)}>{t('app.panel.backTo', { name: firstName(inGame) })}</button>
+        </p>
+      {/if}
+      {#if npc}
+        {#key npc}<NpcPanel pin={npc} {sheets} {shown} {now} {listing} onclose={() => (npc = null)} onadd={addToList} />{/key}
+      {/if}
+    </div>
+  {/if}
+</div>
 <div class="stash" inert bind:this={stashBox}>
   <div class="mapbox" style:--readout="{readoutWidth}px" use:section={'map'}>
     {#if mapReady}
-      <Map flights={travelling.flights} bind={travelling.bind} stone={travelling.stone} fast={travelling.fast} {shortestPath} bind:planned {pos} {group} {death} noted={!!(setup?.gameFolder && !setup.addon) || (paused && mapReady) || (!!status?.line && mapReady)} level={char?.level} parchment={tiles?.state === 'ready' ? tiles.parchment : undefined} gameTime={live ? minutesFrom(link?.state.sections.time) : null} gameTimeAt={link?.state.updatedAt.time} skills={char?.name ? sheets[char.name]?.pieces.skills : undefined} xpLevel={char ? (xp ? char.level : null) : undefined} bind:back kills={live ? link?.state.sections.kills : undefined} bind:looking at={link?.state.updatedAt.pos} bind:this={mapView} {insideReady} {quests} {fixed} side={char?.side} {live} {inbox} removed={live ? goneFrom(link?.state.sections.marks) : []} set={live ? setFrom(link?.state.sections.marks) : []} gameFollows={live ? followFrom(link?.state.sections.follow) : null} {journey} {route} {guidePlaces} {guideTarget} marked={shopVendors} onroute={(stop) => setRoute(addStop(route, stop))} onnpc={(pin) => (npc = pin)} onsettings={(category) => (sessionStorage.setItem('settings', category), (onSettings = true))} />
+      <Map bind:floors flights={travelling.flights} bind={travelling.bind} stone={travelling.stone} fast={travelling.fast} {shortestPath} bind:planned {pos} {group} {death} noted={!!(setup?.gameFolder && !setup.addon) || (paused && mapReady) || (!!status?.line && mapReady)} level={char?.level} parchment={tiles?.state === 'ready' ? tiles.parchment : undefined} gameTime={live ? minutesFrom(link?.state.sections.time) : null} gameTimeAt={link?.state.updatedAt.time} skills={char?.name ? sheets[char.name]?.pieces.skills : undefined} xpLevel={char ? (xp ? char.level : null) : undefined} bind:back kills={live ? link?.state.sections.kills : undefined} bind:looking at={link?.state.updatedAt.pos} bind:this={mapView} {insideReady} {quests} {fixed} side={char?.side} {live} {inbox} removed={live ? goneFrom(link?.state.sections.marks) : []} set={live ? setFrom(link?.state.sections.marks) : []} gameFollows={live ? followFrom(link?.state.sections.follow) : null} {journey} {route} {guidePlaces} {guideTarget} marked={shopVendors} onroute={(stop) => setRoute(addStop(route, stop))} onnpc={(pin) => (npc = pin)} onsettings={(category) => (sessionStorage.setItem('settings', category), (onSettings = true))} />
     {:else if tiles}
       <div class="making" class:failed={tiles.state === 'failed' || tiles.state === 'no-game'}>
         <p>{tilesLine(tiles)}</p>
@@ -582,32 +489,10 @@
     {/if}
   </div>
 
-  <aside class="panel surface" class:closed={nowShut} class:over={nowAbove} aria-label={t('app.top.now')} bind:clientHeight={panelHeight} use:section={'now'}>
-    <!-- Its bar only beside the map, locked: closed or open, and the map to the other side. -->
-    {#if frame.paired && !frame.editing}
-      <div class="head">
-        <button class="grip" aria-expanded={panelOpen} onclick={togglePanel}><Glyph name="menu" turn={panelOpen ? 0 : 180} />{panelOpen ? t('app.panel.close') : t('app.panel.open')}</button>
-        <!-- On the end of the bar next to the map: the map goes to the other side. -->
-        {#if panelOpen}
-          {@const to = layout.mapRight ? t('app.panel.mapLeft') : t('app.panel.mapRight')}
-          <button class="swap" title={to} aria-label={to} onclick={() => setMapRight(!layout.mapRight)}><Glyph name="swap" /></button>
-        {/if}
-      </div>
-    {/if}
-    {#if inGame && shown && !shown.live}
-      {@const showing = around('app.panel.showing', 'name')}
-      <!-- Another character than the one in game: said where its bags and spells will show, with the way back. -->
-      <p class="viewing" role="status">
-        <span>{showing[0]}<b style:color={shown.color}>{shown.key}</b>{showing[1]}</span>
-        <button class="btn back" onclick={() => (picked = null)}>{t('app.panel.backTo', { name: firstName(inGame) })}</button>
-      </p>
-    {/if}
-    {#if npc}
-      {#key npc}<NpcPanel pin={npc} {sheets} {shown} {now} {listing} onclose={() => (npc = null)} onadd={addToList} />{/key}
-    {/if}
+  <!-- The home of the blocks of Now, out of sight: each shows in its widget while the layout has it. -->
+  <aside class="panel" aria-label={t('app.top.now')} use:section={'now'}>
     <!-- The shopping list (M10-F4), above Now: a block taken out into a panel of its own as the others are. -->
     <div class="block-home"><div class="block surface" use:section={'shopping'}>
-      {#if frame.editing}{@const pull = t('app.layout.pull')}<button class="block-pull" draggable="true" title={pull} aria-label="{pull}: {titleOf('shopping')}" ondragstart={(e) => e.dataTransfer?.setData(PART_DRAG, 'shopping')} onclick={() => addPanel('shopping')}><Glyph name="layout" size={14} /></button>{/if}
       <ShoppingList lists={keptShopping.value} onchange={(to) => (keptShopping.value = to)} {sheets} {shown} side={char?.side} {pos} {now} onvendors={showVendors} onroute={(stops) => setRoute(stops.reduce(addStop, route))} />
       {#if !keptShopping.value[shown?.key ?? '']?.length}<p class="block-empty"><b>{t('items.shopping.title')}</b> {t('items.shopping.empty')}</p>{/if}
     </div></div>
@@ -639,27 +524,9 @@
     <!-- The guide of another addon (M14), under Now as the preview of M14-F2 chose, a block taken out as the others are. -->
     {#if guideOffered}
       <div class="block-home guide-home"><div class="block surface" use:section={'guide'}>
-        {#if frame.editing}{@const pull = t('app.layout.pull')}<button class="block-pull" draggable="true" title={pull} aria-label="{pull}: {titleOf('guide')}" ondragstart={(e) => e.dataTransfer?.setData(PART_DRAG, 'guide')} onclick={() => addPanel('guide')}><Glyph name="layout" size={14} /></button>{/if}
         <GuidePanel {guide} />
       </div></div>
     {/if}
-    <!-- Experience, a block of Now that is taken out into a panel of its own as the others are (Now.svelte). -->
-    <div class="block-home"><div class="block surface" use:section={'experience'}>
-      {#if frame.editing}{@const pull = t('app.layout.pull')}<button class="block-pull" draggable="true" title={pull} aria-label="{pull}: {titleOf('experience')}" ondragstart={(e) => e.dataTransfer?.setData(PART_DRAG, 'experience')} onclick={() => addPanel('experience')}><Glyph name="layout" size={14} /></button>{/if}
-      {#if char}
-        <footer>
-          <p>
-            <span>{xp ? t('app.panel.levelPercent', { level: char.level, percent: Math.floor(xp.percent) }) : t('app.panel.level', { level: char.level })}</span>
-            {#if xp}<span class="dim">{t('app.panel.xp', { xp: num(char.xp!), max: num(char.max!) })}</span>{/if}
-          </p>
-          {#if xp}
-            <div class="xp" role="progressbar" aria-label={t('app.panel.experience')} aria-valuenow={Math.floor(xp.percent)} style:--v="{xp.percent}%" style:--rest="{xp.rested}%"></div>
-          {/if}
-        </footer>
-      {:else}
-        <p class="block-empty"><b>{t('app.panel.experience')}</b> {t('app.panel.emptyExperience')}</p>
-      {/if}
-    </div></div>
   </aside>
   {#each CHARACTER as part (part)}
     <div class="sec" use:section={part}><Items {part} {sheets} {portraits} {shown} known={characters} {now} {listing} onpick={(key) => (picked = key)} /></div>
@@ -826,206 +693,57 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  nav.editing .tab {
-    padding-right: 32px;
-  }
-  .unspace {
-    flex: none;
-    align-self: center;
-    display: inline-grid;
-    place-items: center;
-    width: 20px;
-    height: 20px;
-    margin: 6px 6px 0 -26px;
-    padding: 0;
-    border: 0;
-    border-radius: 3px;
-    background: none;
-    color: var(--text-dim);
-    cursor: pointer;
-    -webkit-app-region: no-drag;
-  }
-  .unspace:hover {
-    background: color-mix(in srgb, var(--md-on-surface) var(--md-hover), transparent);
-    color: var(--text);
-  }
-  .tab.new {
-    padding: 0 10px;
-    border: 1px dashed var(--md-outline);
-    color: var(--text-dim);
-  }
-  .tab.new:disabled {
-    opacity: 0.4;
-    cursor: default;
-  }
-  .tab.dragged {
-    opacity: 0.45;
-  }
-  .tab.before {
-    box-shadow: inset 3px 0 0 var(--gold);
-  }
-  .tab.after {
-    box-shadow: inset -3px 0 0 var(--gold);
-  }
-  .tab.naming input {
-    width: 7em;
-    height: 24px;
-    padding: 0 4px;
-    border: 1px solid var(--gold);
-    border-radius: 3px;
-    background: var(--stone-950);
-    font: var(--t-nav);
-    color: var(--gold);
-    outline: none;
-  }
-  /* More than three workspaces: where the row runs short, only the open one keeps its name, then none. While the layout
-     is unlocked the search leaves the row to the crosses and the +, and with more than three workspaces only the open
-     one keeps its name; where the row runs short, its cross too. */
-  @media (max-width: 1500px) {
-    :global(html:not(.web)) nav.many .tab:not([aria-current]) .word {
-      display: none;
-    }
-    nav.many.editing .tab:not([aria-current]) {
-      padding-right: 14px;
-    }
-    nav.many.editing .tab:not([aria-current]) + .unspace {
-      display: none;
-    }
-  }
-  .top.editing :global(.search) {
-    display: none;
-  }
-  nav.many.editing .tab:not([aria-current]) .word {
-    display: none;
-  }
-  @media (max-width: 1100px) {
-    :global(html:not(.web)) nav.many .tab .word {
-      display: none;
-    }
-  }
 
-  /* The workspaces under the top row (frame.svelte.ts): the open one seen, the others laid out and hidden. */
+  /* The cockpit under the top row (Cockpit.svelte). */
   .work {
     position: absolute;
     inset: 46px 0 0;
   }
-  /* Edit layout: the button after the tabs, gold while on; the bar under the top row; every group with a gold edge. */
+  /* Edit layout: a text button after the layouts, in the secondary container while on. */
   .edit {
     flex: none;
-    display: inline-grid;
-    place-items: center;
-    width: 33px;
-    height: 29px;
-    margin: 0 0 2px -12px;
-    border: 1px solid transparent;
-    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--md-shape-full);
     background: none;
+    font: var(--t-label);
     color: var(--nav-rest);
     cursor: pointer;
     -webkit-app-region: no-drag;
   }
   .edit:hover {
-    border-color: var(--bronze-500);
-    color: var(--text);
+    background: color-mix(in srgb, var(--md-on-surface) var(--md-hover), transparent);
+    color: var(--md-on-surface);
   }
   .edit[aria-pressed='true'] {
-    border-color: var(--gold);
     background: var(--md-secondary-container);
     color: var(--md-on-secondary-container);
   }
-  .editbar {
-    position: absolute;
-    inset: 46px 0 auto;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 0 12px;
-    background: var(--md-primary-container);
-    color: var(--md-on-primary-container);
-    white-space: nowrap;
-  }
-  .editbar .hint {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font: var(--t-body);
-    color: var(--text-dim);
-  }
-  /* Narrow, the hint goes first, then the buttons shorten their words; Done keeps its own. */
-  .editbar .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-    max-width: 100%;
-  }
-  .editbar .btn > span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .editbar > .btn,
-  .editbar .adding {
-    flex: 0 1 auto;
-    min-width: 48px;
-  }
-  .editbar .btn.done {
-    flex: none;
-  }
-  .editbar .adding {
-    position: relative;
-    display: flex;
-  }
-  @media (max-width: 1000px) {
-    .editbar .hint {
+  @media (max-width: 1280px) {
+    .edit .word {
       display: none;
     }
-    .editbar .done {
-      margin-left: auto;
-    }
   }
-  .editbar .menu {
+  /* Over the map's corner: another character shown, the panel of an NPC. */
+  .floats {
     position: absolute;
-    top: calc(100% + 6px);
-    left: 0;
-    z-index: 2100;
+    left: 16px;
+    top: 72px;
+    z-index: 1500;
+    display: grid;
+    gap: 8px;
+    width: 340px;
+    max-height: calc(100% - 160px);
+    overflow: auto;
   }
-  .work.editing {
-    top: 86px;
-  }
-  .work.editing :global(.dv-groupview) {
-    position: relative;
-  }
-  .work.editing :global(.dv-groupview::after) {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 2000;
-    border: 2px solid var(--md-primary);
+  .floats > :global(*) {
     border-radius: var(--md-shape-m);
-    pointer-events: none;
-  }
-  /* The drop zones: a gold veil with a full gold edge (M20-F1, drop B). */
-  :global(.dockview-theme-twinmap .dv-drop-target-selection),
-  :global(.dockview-theme-twinmap .dv-drop-target-anchor) {
-    background-color: color-mix(in srgb, var(--md-primary) 24%, transparent) !important;
-    border: 2px solid var(--md-primary) !important;
-    border-radius: var(--md-shape-m);
-  }
-  /* The last panel of a workspace has no cross: a workspace is never empty. */
-  :global(.dockview-theme-twinmap .last .dv-default-tab-action) {
-    display: none !important;
-  }
-  .work :global(.space) {
-    position: absolute;
-    inset: 0;
-  }
-  /* Hidden all through: dockview shows the cross of a tab with a visibility of its own. */
-  .work :global(.space:not(.open)) {
-    visibility: hidden;
-    opacity: 0;
-    pointer-events: none;
+    background: var(--md-surface-container);
+    box-shadow: var(--md-elevation-2);
   }
   /* The sections no panel of the open workspace holds: out of sight, at the size they had. */
   .stash {
@@ -1036,13 +754,6 @@
     height: 900px;
     visibility: hidden;
   }
-  /* What dockview gives a panel; its own stacking context, so the z-indexes of the map stay inside it. */
-  :global(.dv-host) {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    isolation: isolate;
-  }
   /* Items and the Auction House, made to lie under the top row, fill their panel. */
   .sec {
     position: absolute;
@@ -1050,66 +761,6 @@
   }
   .sec > :global(main) {
     inset: 0;
-  }
-  :global(.dockview-theme-twinmap) {
-    --dv-group-view-background-color: var(--stone-900);
-    --dv-tabs-and-actions-container-background-color: var(--stone-950);
-    --dv-tabs-and-actions-container-height: 34px;
-    --dv-tabs-and-actions-container-font-size: 14px;
-    --dv-activegroup-visiblepanel-tab-color: var(--gold);
-    --dv-inactivegroup-visiblepanel-tab-color: var(--gold);
-    --dv-activegroup-hiddenpanel-tab-color: var(--nav-rest);
-    --dv-inactivegroup-hiddenpanel-tab-color: var(--nav-rest);
-    --dv-separator-border: transparent;
-    --dv-sash-color: transparent;
-    --dv-active-sash-color: transparent;
-    color-scheme: dark;
-  }
-  /* A group of more than one panel: its tabs as those of the top row (M20-F1, tabs C). */
-  :global(.dockview-theme-twinmap .dv-tabs-and-actions-container) {
-    padding: 0 6px;
-    box-shadow: inset 0 -1px 0 var(--md-outline-variant);
-  }
-  /* M3 secondary tabs: the active one underlined in the primary colour. */
-  :global(.dockview-theme-twinmap .dv-tab) {
-    margin-top: 4px;
-    padding: 0 16px;
-    border: 0;
-    background: none !important;
-    font: var(--t-label);
-  }
-  :global(.dockview-theme-twinmap .dv-tab.dv-active-tab) {
-    color: var(--md-on-surface);
-    box-shadow: inset 0 -2px 0 var(--md-primary);
-  }
-  /* The edge between two panels side by side: an M3 drag handle on the seam, the seam primary while the pointer is on it
-     or drags it. A double click on the one beside Now puts the panel back to its first width. */
-  :global(.dockview-theme-twinmap .dv-split-view-container.dv-horizontal > .dv-sash-container > .dv-sash) {
-    display: grid;
-    place-items: center;
-    overflow: visible;
-    z-index: 1250;
-  }
-  :global(.dockview-theme-twinmap .dv-split-view-container.dv-horizontal > .dv-sash-container > .dv-sash:not(.dv-disabled)::after) {
-    content: '';
-    width: 4px;
-    height: 48px;
-    border-radius: var(--md-shape-full);
-    background: var(--md-outline);
-  }
-  :global(.dockview-theme-twinmap .dv-split-view-container.dv-horizontal > .dv-sash-container > .dv-sash:not(.dv-disabled):hover::after),
-  :global(.dockview-theme-twinmap .dv-split-view-container.dv-horizontal > .dv-sash-container > .dv-sash:not(.dv-disabled):active::after) {
-    background: var(--md-on-surface);
-  }
-  :global(.dockview-theme-twinmap .dv-split-view-container.dv-horizontal > .dv-sash-container > .dv-sash:not(.dv-disabled):hover::before),
-  :global(.dockview-theme-twinmap .dv-split-view-container.dv-horizontal > .dv-sash-container > .dv-sash:not(.dv-disabled):active::before) {
-    content: '';
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: calc(50% - 1px);
-    width: 2px;
-    background: var(--md-primary);
   }
 
   .mapbox {
@@ -1200,16 +851,6 @@
   .panel:not(.over) {
     height: 100%;
   }
-  footer {
-    margin-top: auto;
-    padding: 12px 16px;
-    border-top: 1px solid var(--md-outline-variant);
-  }
-  footer p {
-    display: flex;
-    justify-content: space-between;
-    margin: 0 0 7px;
-  }
   .dim {
     color: var(--text-dim);
   }
@@ -1244,72 +885,6 @@
   :global(html.web) .top {
     padding-right: 16px;
   }
-  /* What opens and closes the panel, along its top. */
-  .grip {
-    flex: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    height: 32px;
-    border: 0;
-    background: var(--md-surface-container);
-    border-bottom: 1px solid var(--md-outline-variant);
-    font: var(--t-label);
-    color: var(--md-on-surface-variant);
-    cursor: pointer;
-  }
-  .grip:hover {
-    color: var(--md-on-surface);
-    background: color-mix(in srgb, var(--md-on-surface) var(--md-hover), var(--md-surface-container));
-  }
-  .head {
-    flex: none;
-    display: flex;
-  }
-  .head .grip {
-    flex: 1;
-  }
-  /* The map to the other side: on the end of the bar that touches the map. */
-  .swap {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 36px;
-    border: 0;
-    background: var(--md-surface-container);
-    border-bottom: 1px solid var(--md-outline-variant);
-    color: var(--md-on-surface-variant);
-    cursor: pointer;
-  }
-  .swap:hover {
-    color: var(--md-on-surface);
-    background: color-mix(in srgb, var(--md-on-surface) var(--md-hover), var(--md-surface-container));
-  }
-  .work:not(.map-right) :global(.swap) {
-    order: -1;
-  }
-  /* The map on the right: the panel takes the left, and closed it lies over the map's left corner. */
-  .work.map-right :global(.panel.closed) {
-    right: auto;
-    left: 0;
-    border-radius: 0 var(--md-shape-l) 0 0;
-  }
-  /* Closed, at any size: the map takes the width, and the panel is a sign over its corner. */
-  .work.shut :global(.mapbox) {
-    --lift: var(--peek, 0px);
-  }
-  .panel.closed {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    z-index: 1300;
-    width: 340px;
-    overflow: hidden;
-    border-radius: var(--md-shape-l) 0 0 0;
-    background: var(--md-surface-container-low);
-    box-shadow: var(--md-elevation-2);
-  }
   /* Another character shown: a band in the primary container, along the top of the panel. */
   .viewing {
     flex: none;
@@ -1331,70 +906,6 @@
     height: 24px;
     font: 500 12px/24px var(--font);
     white-space: nowrap;
-  }
-  /* Closed: the next stop, as a sign reads it, and nothing to press but the way to open. */
-  .panel.closed .viewing,
-  .panel.closed :global(.npc),
-  .panel.closed footer,
-  .panel.closed :global(.now [data-section]:not([data-section='next'])),
-  .panel.closed :global(.now [data-section='next'] > :not(.plate, .none)),
-  .panel.closed :global(.plate > :not(h2, .sign, .sheen)) {
-    display: none;
-  }
-  .panel.closed :global(.now) {
-    overflow: hidden;
-  }
-  /* The Guide block in the column: under Now, the lower 58% of it (the place chosen on the preview of M14-F2), its steps
-     scrolling on their own. Taken out into a panel, its place in the column is gone; closed, Now shows the next stop only;
-     over the map on a small screen it takes a third of the screen at most. */
-  .guide-home:has(> .block) {
-    display: flex;
-    flex: 0 0 58%;
-    min-height: 0;
-    border-top: 1px solid var(--md-outline-variant);
-  }
-  .guide-home > :global(.block) {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-width: 0;
-    min-height: 0;
-  }
-  .panel.closed .guide-home {
-    display: none;
-  }
-  .panel.over .guide-home:has(> .block) {
-    flex: none;
-    height: 34dvh;
-  }
-
-  /* A small screen: a phone upright (narrow) or on its side (low). The map takes it all, and the
-     panel lies over it open too, along the foot of the screen. */
-  @media (max-width: 760px), (max-height: 500px) {
-    /* Over the map, the panel is not sent to the other side. */
-    .swap {
-      display: none;
-    }
-    .work.map-right :global(.panel.closed) {
-      right: 0;
-    }
-    .work :global(.mapbox) {
-      --lift: var(--peek, 0px);
-    }
-    /* Only over the map: as a panel of another layout it stays in its place. */
-    .panel.over {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 1300;
-      width: auto;
-      max-height: min(62dvh, 100%);
-      overflow: hidden;
-      border-radius: var(--md-shape-xl) var(--md-shape-xl) 0 0;
-      background: var(--md-surface-container-low);
-      box-shadow: var(--md-elevation-3);
-    }
   }
   /* The name of the Auction House gives before the others: AH where the row runs short, then the
      glyph alone, before the row would reach under the three buttons of Windows. */

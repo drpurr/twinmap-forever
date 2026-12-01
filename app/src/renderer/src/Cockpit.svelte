@@ -1,0 +1,347 @@
+<script lang="ts">
+  // The cockpit (P1): the map fills the window, the widgets of the layout shown float over it, the timeline runs along
+  // its foot or its top, experience is a thin line on its top edge. Edit layout moves the widgets. Character and the
+  // Auction House fill the window instead of the map, from the tabs at the top (P2 makes them sheets over it).
+  import { fly } from 'svelte/transition'
+  import { WIDGETS, type WidgetId } from '../../shared/layouts'
+  import type { Line, Station } from '../../shared/timeline'
+  import type { Companion } from '../../shared/group'
+  import { t } from '../../shared/i18n'
+  import { add, clear, cockpit, current, edit, guides, host, timelineTo, titleOf } from './cockpit.svelte'
+  import Widget from './Widget.svelte'
+  import Party from './Party.svelte'
+  import Bosses from './Bosses.svelte'
+  import Floors from './Floors.svelte'
+  import Timeline from './Timeline.svelte'
+  import Glyph from './Glyph.svelte'
+
+  let {
+    small,
+    group,
+    inst,
+    kills,
+    floors,
+    onfloor,
+    line,
+    onstation,
+    xp,
+    xpText,
+  }: {
+    small: boolean
+    group: Companion[]
+    inst: number | undefined
+    kills: unknown
+    floors: { levels: number; upTo: number; open: boolean }
+    onfloor: (level: number) => void
+    line: Line | null
+    onstation: (s: Station) => void
+    xp: { percent: number; rested: number } | null
+    xpText: string
+  } = $props()
+
+  // What each widget is: a block of Now moved in (hosted), one that stays in a fight (keep), its width at first.
+  const KIND: Record<WidgetId, { hosted?: boolean; keep?: boolean; width?: number }> = {
+    next: { hosted: true, keep: true, width: 300 },
+    attention: { hosted: true },
+    pins: { hosted: true },
+    quests: { hosted: true, width: 290 },
+    nearby: { hosted: true },
+    guide: { hosted: true, width: 300 },
+    shopping: { hosted: true, width: 300 },
+    party: { keep: true, width: 240 },
+    floors: { width: 240 },
+    bosses: { width: 250 },
+  }
+
+  let w = $state(0), h = $state(0), tl = $state(0)
+  const layout = $derived(current())
+  const side = $derived(layout?.timeline ?? 'bottom')
+  const lineShown = $derived(line && line.stations.length ? line : null)
+  const edge = 16
+  // The widgets keep clear of the map's own buttons along its top (continents, Filters, 2D/3D) and of the timeline.
+  // While editing, also clear of the edit bar: a widget under it could not be taken again.
+  let bar = $state(0)
+  const room = $derived({ left: edge, right: w - edge, top: Math.max(64, cockpit.editing ? 12 + bar + 8 : 0) + (lineShown && side === 'top' ? tl + 14 : 0), bottom: h - edge - (lineShown && side === 'bottom' ? tl + 14 : 0) })
+  // What lies over the foot of the map lifts its compass and zoom buttons (Map.svelte, --lift).
+  // On a small screen the sheet of widgets lies above the timeline, and lifts them too.
+  let sheet = $state(0)
+  const foot = $derived(lineShown && side === 'bottom' ? tl + 14 : 0)
+  const lift = $derived(foot + (small ? sheet : 0))
+  const placed = $derived(layout ? (Object.entries(layout.widgets) as [WidgetId, NonNullable<(typeof layout.widgets)[WidgetId]>][]) : [])
+  const missing = $derived(layout ? WIDGETS.filter((id) => !layout.widgets[id]) : [])
+  let adding = $state(false)
+
+  // Character: its gear and stats, the bags and the bank always; the rest as tabs under them.
+  const TABS = ['inventory', 'professions', 'spellbook', 'talents'] as const
+  let tab = $state<(typeof TABS)[number]>('inventory')
+</script>
+
+<div class="cockpit" bind:clientWidth={w} bind:clientHeight={h}>
+  <div class="maphost" class:hidden={cockpit.view !== 'map'} style:--lift="{lift}px" use:host={'map'}></div>
+
+  {#if cockpit.view === 'map'}
+    {#if xp}
+      <div class="xp" role="progressbar" aria-label={xpText} aria-valuenow={Math.floor(xp.percent)} title={xpText}>
+        <i style:width="{xp.percent}%"></i><b style:left="{xp.percent}%" style:width="{xp.rested}%"></b>
+      </div>
+    {/if}
+
+    {#if small}
+      <div class="sheet" style:bottom="{foot}px" bind:offsetHeight={sheet}>
+        {#each placed as [id, at] (id)}
+          <Widget {id} {at} title={titleOf(id)} {room} size={{ w, h }} stacked hosted={KIND[id].hosted} keep={KIND[id].keep}>
+            {@render body(id)}
+          </Widget>
+        {/each}
+      </div>
+    {:else}
+      <div class="layer">
+        {#each placed as [id, at] (id)}
+          <Widget {id} {at} title={titleOf(id)} {room} size={{ w, h }} hosted={KIND[id].hosted} keep={KIND[id].keep} width={KIND[id].width}>
+            {@render body(id)}
+          </Widget>
+        {/each}
+        {#if guides.x !== null}<span class="guide v" style:left="{guides.x}px"></span>{/if}
+        {#if guides.y !== null}<span class="guide h" style:top="{guides.y}px"></span>{/if}
+      </div>
+    {/if}
+
+    <Timeline line={lineShown} {side} onpick={onstation} bind:height={tl} />
+
+    {#if cockpit.editing && layout && !small}
+      <div class="editbar" role="toolbar" aria-label={t('app.layout.editKey')} bind:offsetHeight={bar} in:fly={{ y: -8, duration: 150 }}>
+        <span class="hint">{t('app.layout.hint', { name: layout.name })}</span>
+        <span class="adding">
+          <button class="btn" aria-expanded={adding} onclick={() => (adding = !adding)}><Glyph name="plus" />{t('app.layout.addWidget')}</button>
+          {#if adding}
+            <div class="menu" role="menu">
+              {#each missing as id (id)}<button class="item" role="menuitem" onclick={() => ((adding = false), add(id))}>{titleOf(id)}</button>{:else}<p class="all">{t('app.layout.allIn')}</p>{/each}
+            </div>
+          {/if}
+        </span>
+        <button class="btn" onclick={() => timelineTo(side === 'top' ? 'bottom' : 'top')}>{side === 'top' ? t('app.layout.timelineBottom') : t('app.layout.timelineTop')}</button>
+        <button class="btn" onclick={clear}>{t('app.layout.clear')}</button>
+        <button class="btn filled" onclick={() => ((adding = false), edit(false))}><Glyph name="check" />{t('app.layout.done')}</button>
+      </div>
+    {/if}
+  {:else if cockpit.view === 'character'}
+    <div class="character surface">
+      <div class="cell gear" use:host={'character'}></div>
+      <div class="cell bags" use:host={'bags'}></div>
+      <div class="cell bank" use:host={'bank'}></div>
+      <div class="cell tabs">
+        <div class="tabbar" role="tablist">
+          {#each TABS as id (id)}<button role="tab" aria-selected={tab === id} onclick={() => (tab = id)}>{titleOf(id)}</button>{/each}
+        </div>
+        {#key tab}<div class="tabbody" role="tabpanel" use:host={tab}></div>{/key}
+      </div>
+    </div>
+  {:else}
+    <div class="ah surface" use:host={'search'}></div>
+  {/if}
+</div>
+
+{#snippet body(id: WidgetId)}
+  {#if id === 'party'}<Party {group} />{:else if id === 'bosses'}<Bosses {inst} {kills} />{:else if id === 'floors'}<Floors {floors} onpick={onfloor} />{/if}
+{/snippet}
+
+<style>
+  .cockpit {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  .maphost {
+    position: absolute;
+    inset: 0;
+  }
+  .maphost.hidden {
+    visibility: hidden;
+  }
+  .maphost > :global(.mapbox) {
+    height: 100%;
+    border-radius: 0;
+  }
+  .layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .layer > :global(.widget) {
+    pointer-events: auto;
+  }
+  .guide {
+    position: absolute;
+    z-index: 1003;
+    background: var(--md-primary);
+    pointer-events: none;
+  }
+  .guide.v {
+    top: 0;
+    bottom: 0;
+    width: 1px;
+  }
+  .guide.h {
+    left: 0;
+    right: 0;
+    height: 1px;
+  }
+  /* Experience: a thin line along the top edge of the map, rested after the filled part. */
+  .xp {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    z-index: 1004;
+    height: 3px;
+    background: color-mix(in srgb, var(--md-on-surface) 10%, transparent);
+  }
+  .xp i,
+  .xp b {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+  }
+  .xp i {
+    left: 0;
+    background: var(--xp-top);
+  }
+  .xp b {
+    background: var(--rested);
+    opacity: 0.7;
+  }
+  .xp:hover {
+    height: 6px;
+  }
+  .sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 1002;
+    display: grid;
+    gap: 8px;
+    max-height: 40%;
+    padding: 12px;
+    overflow: auto;
+    border-radius: var(--md-shape-xl) var(--md-shape-xl) 0 0;
+    background: color-mix(in srgb, var(--md-surface-container-low) 92%, transparent);
+    box-shadow: var(--md-elevation-3);
+  }
+  .editbar {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    translate: -50% 0;
+    z-index: 2000;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    max-width: calc(100% - 32px);
+    padding: 8px 10px 8px 16px;
+    border-radius: var(--md-shape-l);
+    background: var(--md-primary-container);
+    color: var(--md-on-primary-container);
+    box-shadow: var(--md-elevation-3);
+  }
+  .editbar .hint {
+    max-width: 46ch;
+    font: var(--t-small);
+  }
+  .editbar .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .adding {
+    position: relative;
+  }
+  .adding .menu {
+    position: absolute;
+    top: 40px;
+    left: 0;
+    color: var(--md-on-surface);
+  }
+  .all {
+    margin: 4px 12px;
+    font: var(--t-small);
+  }
+  /* Character: gear and stats on the left; the bags and the bank, then the tabs, on the right. */
+  .character {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: minmax(420px, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 1px;
+    background: var(--md-outline-variant);
+  }
+  /* Each part fills its cell (App.svelte, .sec): the cell is what it is placed in. */
+  .cell,
+  .tabbody {
+    position: relative;
+  }
+  .cell {
+    min-height: 0;
+    overflow: auto;
+    background: var(--md-surface);
+  }
+  .gear {
+    grid-row: 1 / 3;
+  }
+  .tabs {
+    grid-column: 2 / 4;
+    display: flex;
+    flex-direction: column;
+  }
+  .tabbar {
+    flex: none;
+    display: flex;
+    gap: 4px;
+    padding: 0 8px;
+    border-bottom: 1px solid var(--md-outline-variant);
+  }
+  .tabbar button {
+    height: 40px;
+    padding: 0 16px;
+    border: 0;
+    background: none;
+    font: var(--t-label);
+    color: var(--md-on-surface-variant);
+    cursor: pointer;
+  }
+  .tabbar button[aria-selected='true'] {
+    color: var(--md-on-surface);
+    box-shadow: inset 0 -2px 0 var(--md-primary);
+  }
+  .tabbody {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+  .cell:not(.tabs) > :global(*),
+  .tabbody > :global(*),
+  .ah > :global(*) {
+    height: 100%;
+  }
+  .ah {
+    position: absolute;
+    inset: 0;
+  }
+  @media (max-width: 1100px) {
+    .character {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: auto auto minmax(0, 1fr);
+      overflow: auto;
+    }
+    .gear {
+      grid-row: auto;
+      grid-column: 1 / 3;
+    }
+    .tabs {
+      grid-column: 1 / 3;
+      min-height: 60vh;
+    }
+  }
+</style>

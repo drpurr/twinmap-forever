@@ -12,7 +12,6 @@
   import qrcode from 'qrcode-generator'
   import { inApp } from './web'
   import { ZOOMS } from '../../shared/window'
-  import { frame, layout, setMapRight } from './frame.svelte'
   import { arrow, setArrow } from './arrow.svelte'
   import { ARROW, ARROW_SIZES } from './look'
   import { mapLook, mapLooks, objectiveLooks, objectives, packs, questieHere, setMapLook, setObjectiveLook, setPack } from './packs.svelte'
@@ -124,12 +123,6 @@
         <label class="choice"><input type="checkbox" class="check" checked={setup.onTop} onchange={(e) => window.twinmap.setOnTop(e.currentTarget.checked)} />{t('settings.window.onTop')}</label>
       {/if}
     {:else if cat === 'appearance'}
-      <!-- The side of the map holds only where a workspace lays the map and Now side by side as at first (frame.svelte.ts). -->
-      <div class="setting">
-        <label class="choice">{t('settings.layout.label')} <select class="field size" disabled={!layout.sided} value={layout.mapRight ? 'right' : 'left'} onchange={(e) => setMapRight(e.currentTarget.value === 'right')}><option value="left">{t('settings.layout.left')}</option><option value="right">{t('settings.layout.right')}</option></select></label>
-        {#if !layout.sided}<p class="hint">{t('settings.layout.custom', { edit: t('app.layout.editKey') })}</p>
-        {:else if !touch}<p class="hint">{t('settings.layout.hint')}</p>{/if}
-      </div>
       <!-- The 2D map from the minimap's pictures or as the game's own map (M21-F6). -->
       <div class="setting">
         <label class="choice">{t('settings.mapLook.label')} <select class="field size" value={mapLook.look} onchange={(e) => setMapLook(e.currentTarget.value as typeof mapLook.look)}>{#each mapLooks as look (look)}<option value={look}>{t(`settings.mapLook.${look}`)}</option>{/each}</select></label>
@@ -250,8 +243,7 @@
         <div><dt><kbd>L</kbd></dt><dd>{t('settings.keys.layers')}</dd></div>
         <div><dt><kbd>F</kbd></dt><dd>{t('settings.keys.follow')}</dd></div>
         <div><dt><kbd>N</kbd></dt><dd>{t('settings.keys.north')}</dd></div>
-        <div><dt><kbd>M</kbd></dt><dd>{t('settings.keys.side')}</dd></div>
-        <div><dt><kbd>{t('settings.keys.ctrl')}</kbd><kbd>1</kbd>{#if frame.spaces.length > 1}<kbd>{frame.spaces.length}</kbd>{/if}</dt><dd>{t('settings.keys.spaces')}</dd></div>
+        <div><dt><kbd>{t('settings.keys.ctrl')}</kbd><kbd>1</kbd><kbd>9</kbd></dt><dd>{t('settings.keys.spaces')}</dd></div>
         <div><dt><kbd>{t('settings.keys.ctrl')}</kbd><kbd>E</kbd></dt><dd>{t('app.layout.editKey')}</dd></div>
         {#if inApp}<div><dt><kbd>F11</kbd></dt><dd>{t('settings.keys.fullScreen')}</dd></div>{/if}
         {#if inApp}<div><dt><kbd>{t('settings.keys.ctrl')}</kbd><kbd>+</kbd><kbd>-</kbd><kbd>0</kbd></dt><dd>{t('settings.keys.zoom')}</dd></div>{/if}

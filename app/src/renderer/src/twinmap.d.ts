@@ -41,7 +41,6 @@ declare global {
       drawn: () => void
       setOnTop: (on: boolean) => Promise<void>
       setZoom: (zoom: number) => Promise<void>
-      setWorkspaces: (kept: import('../../shared/workspaces').Workspaces) => Promise<void>
       setLayouts: (kept: import('../../shared/layouts').Layouts) => Promise<void>
       setGpu: (on: boolean) => Promise<void>
       restart: () => Promise<void>

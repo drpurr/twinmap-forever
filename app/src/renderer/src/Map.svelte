@@ -3,7 +3,6 @@
   // character as an arrow. It follows the character until the player drags the map away.
   // Inside a dungeon or a raid it shows that instead: its rooms, its bosses, its entrance.
   import { TILES } from './web'
-  import { layout as sides, setMapRight } from './frame.svelte'
   import { arrow as arrowLook } from './arrow.svelte'
   import { graphics, setGraphics } from './graphics.svelte'
   import { lower, QUALITIES, qualityOf, type Quality } from '../../shared/quality'
@@ -66,7 +65,7 @@
   // at: when the position was read off the game, in milliseconds.
   // insideReady: the rooms of the buildings are converted, and their list can be asked for.
   // parchment: the continents (by their folder) whose game map is made (main/parchment.ts), with the colour of its sea.
-  let { flights, bind, stone, fast = false, shortestPath = false, planned = $bindable(null), pos, group = [], at: readAt, insideReady, quests = [], fixed = [], side, live = false, inbox = null, removed = [], set = [], gameFollows = null, journey = null, route = noRoute(), guidePlaces = [], guideTarget = null, marked = [], onroute, onnpc, onsettings, kills, death = null, parchment, gameTime = null, gameTimeAt, skills, xpLevel, level, back = $bindable(null), looking = $bindable(null), noted = false }: { flights?: number[]; bind?: string; stone?: number; fast?: boolean; shortestPath?: boolean; planned?: Journey | null; noted?: boolean; parchment?: Record<string, number[]>; gameTime?: number | null; gameTimeAt?: number; kills?: unknown; skills?: unknown; xpLevel?: number | null; level?: number; death?: Death | null; back?: (DeathPlace & { name: string; door: boolean }) | null; looking?: { zone: string; where: string } | null; journey?: Journey | null; guidePlaces?: GuideMark[]; guideTarget?: (GuideTarget & { source: string }) | null; pos: Position | undefined; at: number | undefined; insideReady: boolean; quests?: QuestPin[]; fixed?: FixedPin[]; side?: string; live?: boolean; inbox?: Inbox | null; removed?: string[]; set?: GameMark[]; gameFollows?: Pin | null; route?: Route; marked?: number[]; onroute?: (stop: Stop) => void; onnpc?: (pin: FixedPin | null) => void; onsettings?: (category: string) => void; group?: Companion[] } = $props()
+  let { flights, bind, stone, fast = false, shortestPath = false, planned = $bindable(null), pos, group = [], at: readAt, insideReady, quests = [], fixed = [], side, live = false, inbox = null, removed = [], set = [], gameFollows = null, journey = null, route = noRoute(), guidePlaces = [], guideTarget = null, marked = [], onroute, onnpc, onsettings, kills, death = null, parchment, gameTime = null, gameTimeAt, skills, xpLevel, level, back = $bindable(null), looking = $bindable(null), noted = false, floors = $bindable({ levels: 0, upTo: 0, open: false }) }: { flights?: number[]; bind?: string; stone?: number; fast?: boolean; shortestPath?: boolean; planned?: Journey | null; noted?: boolean; floors?: { levels: number; upTo: number; open: boolean }; parchment?: Record<string, number[]>; gameTime?: number | null; gameTimeAt?: number; kills?: unknown; skills?: unknown; xpLevel?: number | null; level?: number; death?: Death | null; back?: (DeathPlace & { name: string; door: boolean }) | null; looking?: { zone: string; where: string } | null; journey?: Journey | null; guidePlaces?: GuideMark[]; guideTarget?: (GuideTarget & { source: string }) | null; pos: Position | undefined; at: number | undefined; insideReady: boolean; quests?: QuestPin[]; fixed?: FixedPin[]; side?: string; live?: boolean; inbox?: Inbox | null; removed?: string[]; set?: GameMark[]; gameFollows?: Pin | null; route?: Route; marked?: number[]; onroute?: (stop: Stop) => void; onnpc?: (pin: FixedPin | null) => void; onsettings?: (category: string) => void; group?: Companion[] } = $props()
 
   const TOP_ZOOM = 7 // the detail of the game itself: the picture of a block is four tiles
   const PARCHMENT_ZOOM = 5 // the detail of the game's map (main/parchment.ts): about 4 yards a pixel
@@ -831,6 +830,15 @@
     if (inside && !browsing && level !== undefined && level <= levels && level !== upTo) showUpTo(level)
   })
 
+  // The floors of the dungeon on show, for the Floor widget of the cockpit (Floors.svelte).
+  $effect(() => {
+    floors = { levels, upTo, open: !!inside && !threeD }
+  })
+  /** Shows the rooms up to a level, as a floor button does: from the Floor widget. */
+  export function showFloor(level: number): void {
+    if (level >= 0 && level <= levels) showUpTo(level)
+  }
+
   // Shows the rooms up to a level: the ones above are taken off, to see what they cover.
   function showUpTo(level: number): void {
     if (!inside) return
@@ -961,6 +969,12 @@
   // A ring around one pin: the one whose row in the Now panel is under the pointer. The map does
   // not move for it: a pin out of view stays out of view.
   const ring = L.marker([0, 0], { interactive: false, keyboard: false, zIndexOffset: 2000, icon: L.divIcon({ className: 'ring', iconSize: [34, 34] }) })
+  /** Takes the map to a place the game names (a zone map and percent of it): a station of the cockpit's timeline. */
+  export function goToPlace(p: GuidePlace, title: string): void {
+    const zone = maps.find((m) => m.id === p.m)
+    if (zone?.rect && zone.continent !== null) goTo({ continent: zone.continent, at: unitsOfPlace(zone.rect, p.x, p.y), title })
+  }
+
   export function pointAt(to: { continent: Continent; at: Point; key?: string } | null): void {
     // A quest of the log (its row's key is q:name) comes in front of the rest of the pins.
     front = to?.key?.startsWith('q:') ? to.key.slice(2) : null
@@ -2347,7 +2361,6 @@
       else layersOpen = false
     } else if (e.key === 'l' || e.key === 'L') layersOpen = !layersOpen
     else if (e.key === 'f' || e.key === 'F') follow()
-    else if (e.key === 'm' || e.key === 'M') setMapRight(!sides.mapRight)
     else if (e.key === '3') switch3d()
     else if (e.key === 'n' || e.key === 'N') setHeadingUp(!turning)
     else if (e.target === holder && e.key.startsWith('Arrow')) following = false // moved by hand, like a drag

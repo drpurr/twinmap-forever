@@ -36,44 +36,49 @@ export default {
     settings: 'Settings',
   },
 
-  // Edit layout (App.svelte, frame.svelte.ts): each tab at the top is a layout of panels (the map, Now, Character,
-  // Auction House), locked until Edit layout unlocks it.
+  // The cockpit's layouts (cockpit.svelte.ts, Cockpit.svelte): the widgets over the map, as many layouts as the player
+  // likes, and the one shown in dungeons.
   layout: {
-    // A button beside the tabs at the top, an icon alone: read aloud and on hover. {ctrl}: the name of the key Control
-    // (settings.keys.ctrl); {ctrl}+E is its key.
     edit: 'Edit layout ({ctrl}+E)',
-    // In Settings > Shortcuts, beside the keys Ctrl and E.
     editKey: 'Edit layout',
-    // The bar under the top row while the layout is unlocked, first a hint.
-    hint: 'Drag a tab to the edge of a panel to put it beside, or to its middle to group them.',
-    // The buttons of the bar: short. addPanel opens the list of the panels the tab open has not.
-    addPanel: 'Add panel',
-    // On each block of Now while the layout is unlocked, a button with an icon: read aloud and on hover (M20-F7).
-    pull: 'Drag onto a panel to take it out, or click to put it under Now',
-    reset: 'Reset this workspace',
-    restore: 'Restore default workspaces',
-    // In place of the bar's buttons after restore, before anything is changed: a question, then two buttons.
-    restoreSure: 'Put every workspace back as it was at first?',
-    restoreYes: 'Restore',
-    restoreNo: 'Cancel',
-    // Locks the layout again: short.
     done: 'Done',
-    // At the end of the hint, what is done with the tabs at the top, the workspaces.
-    hintSpaces: 'At the top: drag a workspace to move it, double-click it to rename it.',
-    // A button after the tabs at the top while the layout is unlocked, a + alone: read aloud and on hover.
-    newSpace: 'New workspace',
-    // The same button once there are as many workspaces as there can be. {most}: that number.
-    spacesMost: 'At most {most} workspaces',
-    // The name of a workspace the player made, until they give it one.
-    unnamed: 'Workspace',
-    // The field a tab at the top becomes on a double click, to rename its workspace: read aloud.
-    rename: 'Name of the workspace',
-    // A cross on each tab at the top while the layout is unlocked: read aloud and on hover.
-    deleteSpace: 'Delete workspace',
-    // In place of the bar's buttons after that cross, before anything is deleted: a question, then two buttons. {name}: the name of the workspace.
-    deleteSure: 'Delete the workspace "{name}"? Its layout is lost; the panels stay in the other workspaces.',
-    deleteYes: 'Delete',
-    deleteNo: 'Keep',
+    // In the bar while editing. {name}: the layout's name.
+    hint: 'Editing "{name}". Drag a widget by its title: it lands where you let go.',
+    addWidget: 'Add widget',
+    allIn: 'Every widget is in this layout already.',
+    timelineTop: 'Timeline at top',
+    timelineBottom: 'Timeline at bottom',
+    clear: 'Remove all widgets',
+    // Read aloud: the button at the top that shows the layout in use and opens the list of layouts.
+    menu: 'Layouts',
+    newLayout: 'New empty layout',
+    copyLayout: 'Copy this layout',
+    renameLayout: 'Rename "{name}"',
+    nameField: 'Name of the layout',
+    deleteLayout: 'Delete "{name}"',
+    dungeon: 'In dungeons, switch to',
+    dungeonHint: 'Also raids and battlegrounds. On leaving, Twinmap goes back to the layout you had.',
+    // Small, after the layout's name at the top, when the app switched to it by itself.
+    auto: 'auto',
+    autoHint: 'Switched by itself in this instance',
+    questing: 'Questing',
+    dungeonName: 'Dungeon',
+    // The name of a new layout until the player gives one. {n}: its number.
+    newName: 'Layout {n}',
+    copyName: '{name} copy',
+    compact: 'Compact',
+    full: 'Full',
+    opacity: 'Background opacity',
+    hide: 'Hide {name}',
+    party: 'Party',
+    floors: 'Floor',
+    bosses: 'Bosses',
+    noParty: 'Not in a group.',
+    outside: 'Shows inside a dungeon.',
+    killed: 'killed',
+    nextBoss: 'next',
+    // A floor of a dungeon, from 1.
+    floor: 'Floor {n}',
   },
 
   // The state of the link with the game, in the top row (word: short, beside a coloured dot), and the line

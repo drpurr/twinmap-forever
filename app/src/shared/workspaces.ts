@@ -1,5 +1,6 @@
-// The workspaces of the app's window (M20): the tabs at the top, each a layout of panels (dockview), kept in
-// settings.json with the one open. Only the app's own window keeps them: a phone on the home network has the defaults.
+// The workspaces of the app's window before the cockpit (M20): still read and kept as they are in settings.json, so a
+// return to an older version finds them; the cockpit has its own layouts (layouts.ts). The ids of Character's parts and
+// of the Auction House's views are still these.
 
 /** The version of what is kept: another one is not read, and the defaults are laid out again. */
 export const WORKSPACES_VERSION = 1

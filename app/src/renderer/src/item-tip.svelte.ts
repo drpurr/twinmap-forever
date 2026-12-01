@@ -3,7 +3,7 @@
 // Clicked, it is the item chosen (M20-F9): the auction shows its page in the Item panel, or in its search, when the open
 // workspace has one of them; otherwise the click does nothing and the popup is all.
 import type { TipLine, Tips } from '../../shared/tips'
-import { frame } from './frame.svelte'
+import { frame } from './cockpit.svelte'
 
 interface Hovered {
   item: number

@@ -87,7 +87,6 @@ if (!inApp) {
     },
     setOnTop: () => Promise.resolve(),
     setZoom: () => Promise.resolve(),
-    setWorkspaces: () => Promise.resolve(), // a phone has the defaults (M20-F13 gives it its own)
     setLayouts: () => Promise.resolve(), // a phone has the default layouts
     setGpu: () => Promise.resolve(),
     restart: () => Promise.resolve(),

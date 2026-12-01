@@ -2,7 +2,6 @@
 // only: to forget a character, to pick the game folder, to open the addon's page on CurseForge, to build the map again after a
 // failure, to stay over other windows, to show the map on the home network, to search the player's QuestieDB, to mark a point in the
 // game, to send it a route, to step ahead on that route, to move the guide open in the game, to fetch the prices of an auction house, and to set alerts on them. It says one: that its opening screen is drawn.
-import type { Workspaces } from '../shared/workspaces'
 import type { Layouts } from '../shared/layouts'
 import { contextBridge, ipcRenderer } from 'electron'
 import type { Alert, History, PricesTold } from '../shared/ah'
@@ -102,8 +101,6 @@ contextBridge.exposeInMainWorld('twinmap', {
   drawn: (): void => ipcRenderer.send('drawn'),
   setOnTop: (on: boolean): Promise<void> => ipcRenderer.invoke('set-on-top', on),
   setZoom: (zoom: number): Promise<void> => ipcRenderer.invoke('set-zoom', zoom),
-  // The workspaces as they are laid out now, and the one open: kept for the next start.
-  setWorkspaces: (kept: Workspaces): Promise<void> => ipcRenderer.invoke('set-workspaces', kept),
   // The cockpit's layouts as they are now: kept for the next start.
   setLayouts: (kept: Layouts): Promise<void> => ipcRenderer.invoke('set-layouts', kept),
   // Hardware acceleration, from the next start; restart starts the app again now.

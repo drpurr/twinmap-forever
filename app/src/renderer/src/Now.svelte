@@ -23,7 +23,7 @@
   import type { Alert } from '../../shared/ah'
   import { coins } from '../../shared/items'
   import { distance, num, t } from '../../shared/i18n'
-  import { add, frame, PART_DRAG, section, titleOf } from './frame.svelte'
+  import { section } from './cockpit.svelte'
 
   // onpick: a row was chosen, the map should go there. onpoint: the pointer or the keyboard is on
   // a row (or on none: null), the map should show which pin it is.
@@ -212,10 +212,6 @@
   </h2>
 {/snippet}
 
-<!-- In Edit layout, the handle of a block: dragged onto a panel, or clicked to go under the column. -->
-{#snippet handle(part: string)}
-  {#if frame.editing}<button class="block-pull" draggable="true" title={t('app.layout.pull')} aria-label="{t('app.layout.pull')}: {titleOf(part)}" ondragstart={(e) => e.dataTransfer?.setData(PART_DRAG, part)} onclick={() => add(part)}><Glyph name="layout" size={14} /></button>{/if}
-{/snippet}
 
 <!-- A quest's name, and after it its XP, never cut by the dots of a long name: in the purple of the XP bar when it drops
      soon or has, and when, on hover over the row (dropSaid). -->
@@ -245,7 +241,6 @@
 
 <div class="now" data-took={walked.took.toFixed(1)}>
   <div class="block-home"><div class="block surface" use:section={'attention'}>
-  {@render handle('attention')}
   {#if (attention.length && me) || met.length}
     {@render title('attention', t('app.now.attention'))}
     {#if !folded.attention}<div class="rows attention">
@@ -271,7 +266,6 @@
   {/if}
   </div></div>
   <div class="block-home"><div class="block surface" use:section={'next'}>
-  {@render handle('next')}
   {#if !route.stops.length}<p class="block-empty"><b>{t('map.nextStop.title')}</b> {t('map.nextStop.none')}</p>{/if}
   <NextStop {route} band={bandOf(route, me, live, stop && toStop.yards(stop.at), pos)} sending={sendState(live, inbox, news !== null, 'stop')} {inGame} onsend={sendRoute} {onskip} {onarrive} {onclear} {onend} {onremove} {onmove} onpick={onstop} />
   {#if journey}
@@ -294,7 +288,6 @@
   {/if}
   </div></div>
   <div class="block-home"><div class="block surface" use:section={'pins'}>
-  {@render handle('pins')}
   {#if myPins.length}
     {@render title('pins', t('app.now.pins'), myPins.length)}
     {#if !folded.pins}{@render rows(myPins)}{/if}
@@ -303,7 +296,6 @@
   {/if}
   </div></div>
   <div class="block-home"><div class="block surface" use:section={'quests'}>
-  {@render handle('quests')}
   {#if lists.here.length + lists.placeless.length + lists.takes.length}
     {@render title('quests', t('app.now.quests'), lists.here.length + lists.placeless.length)}
     {#if !folded.quests}
@@ -333,7 +325,6 @@
   {/if}
   </div></div>
   <div class="block-home"><div class="block surface" use:section={'nearby'}>
-  {@render handle('nearby')}
   {#if lists.near.length}
     {@render title('near', t('app.now.nearby'))}
     {#if !folded.near}{@render rows(lists.near)}{/if}
