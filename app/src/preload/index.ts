@@ -3,6 +3,7 @@
 // failure, to stay over other windows, to show the map on the home network, to search the player's QuestieDB, to mark a point in the
 // game, to send it a route, to step ahead on that route, to move the guide open in the game, to fetch the prices of an auction house, and to set alerts on them. It says one: that its opening screen is drawn.
 import type { Layouts } from '../shared/layouts'
+import type { MapFilters } from '../shared/layers'
 import { contextBridge, ipcRenderer } from 'electron'
 import type { Alert, History, PricesTold } from '../shared/ah'
 import type { FeedbackWay } from '../shared/feedback'
@@ -103,6 +104,8 @@ contextBridge.exposeInMainWorld('twinmap', {
   setZoom: (zoom: number): Promise<void> => ipcRenderer.invoke('set-zoom', zoom),
   // The cockpit's layouts as they are now: kept for the next start.
   setLayouts: (kept: Layouts): Promise<void> => ipcRenderer.invoke('set-layouts', kept),
+  // The map's filters as they are now: kept for the next start.
+  setMapFilters: (kept: MapFilters): Promise<void> => ipcRenderer.invoke('set-map-filters', kept),
   // Hardware acceleration, from the next start; restart starts the app again now.
   setGpu: (on: boolean): Promise<void> => ipcRenderer.invoke('set-gpu', on),
   restart: (): Promise<void> => ipcRenderer.invoke('restart'),

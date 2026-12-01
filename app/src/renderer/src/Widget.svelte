@@ -10,7 +10,7 @@
   import { snap, type Box, type Room } from './snap'
   import Glyph from './Glyph.svelte'
 
-  let { id, at, title, room, size, keep = false, hosted = false, stacked = false, width = 270, children }: { id: WidgetId; at: Placed; title: string; room: Room; size: { w: number; h: number }; keep?: boolean; hosted?: boolean; stacked?: boolean; width?: number; children?: Snippet } = $props()
+  let { id, at, title, room, size, keep = false, hosted = false, stacked = false, width = 270, fill, children }: { id: WidgetId; at: Placed; title: string; room: Room; size: { w: number; h: number }; keep?: boolean; hosted?: boolean; stacked?: boolean; width?: number; fill?: number; children?: Snippet } = $props()
 
   let el = $state<HTMLElement>()
   let w = $state(0), h = $state(0)
@@ -98,7 +98,8 @@
       </span>
     {/if}
   </header>
-  <div class="body" style:max-height="{bodyHeight ?? BODY}px">
+  <!-- fill: a body of a set height that its content fills (a page's part, the experience bar), resized as the others. -->
+  <div class="body" class:fill={!!fill} style:max-height={fill ? undefined : `${bodyHeight ?? BODY}px`} style:height={fill ? `${bodyHeight ?? fill}px` : undefined}>
     {#if hosted}<div class="hosted" use:host={id}></div>{/if}
     {@render children?.()}
   </div>
@@ -210,6 +211,17 @@
   }
   .hosted {
     display: contents;
+  }
+  /* Its own height, not a share of the card's: the card is as tall as it. */
+  .body.fill {
+    flex: none;
+    position: relative;
+    overflow: hidden;
+  }
+  /* A page's part fills the body, as it filled its page (App.svelte, .sec). */
+  .body.fill > .hosted > :global(.sec) {
+    position: absolute;
+    inset: 0;
   }
   /* A block of Now inside: its own title band is the widget's title now. */
   .hosted :global(.block) {

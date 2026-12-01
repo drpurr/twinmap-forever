@@ -7,7 +7,7 @@
 export const LAYOUTS_VERSION = 1
 
 /** The widgets there are, by their id. */
-export const WIDGETS = ['next', 'attention', 'pins', 'quests', 'nearby', 'guide', 'shopping', 'party', 'floors', 'bosses'] as const
+export const WIDGETS = ['next', 'attention', 'pins', 'quests', 'nearby', 'guide', 'shopping', 'party', 'floors', 'bosses', 'xp', 'character', 'bags', 'bank', 'inventory', 'professions', 'spellbook', 'talents', 'search', 'mine', 'alerts'] as const
 export type WidgetId = (typeof WIDGETS)[number]
 
 /** Where a widget sits: its left and top as fractions of the window (so it keeps its place as the window changes size),
@@ -50,7 +50,7 @@ export function defaultLayouts(names: { questing: string; dungeon: string }): La
   return {
     version: LAYOUTS_VERSION,
     layouts: [
-      { id: 'questing', name: names.questing, timeline: 'bottom', widgets: { next: { x: 0.015, y: 0.1 }, attention: { x: 0.015, y: 0.32 }, quests: { x: 0.745, y: 0.1 }, nearby: { x: 0.745, y: 0.56 } } },
+      { id: 'questing', name: names.questing, timeline: 'bottom', widgets: { next: { x: 0.015, y: 0.1 }, attention: { x: 0.015, y: 0.32 }, xp: { x: 0.25, y: 0.1 }, quests: { x: 0.745, y: 0.1 }, nearby: { x: 0.745, y: 0.56 } } },
       { id: 'dungeon', name: names.dungeon, timeline: 'bottom', widgets: { party: { x: 0.015, y: 0.1 }, floors: { x: 0.015, y: 0.42 }, bosses: { x: 0.8, y: 0.1 } } },
     ],
     current: 'questing',

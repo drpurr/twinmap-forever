@@ -7,6 +7,7 @@ import { after, type SetupStatus } from '../shared/setup'
 import { ZOOMS } from '../shared/window'
 import { workspacesOf, type Workspaces } from '../shared/workspaces'
 import { layoutsOf, type Layouts } from '../shared/layouts'
+import { mapFiltersOf, type MapFilters } from '../shared/layers'
 import { questieFile } from './questie'
 import { shortestPathFolder } from './walk'
 import { GUIDE_FOLDERS } from '../shared/guide'
@@ -42,6 +43,8 @@ export interface Settings {
   workspaces?: Workspaces
   /** The layouts of the cockpit (shared/layouts.ts), as the renderer left them; missing until it first changed them. */
   layouts?: Layouts
+  /** The map's filters in the app's own window (shared/layers.ts), as last chosen. */
+  mapFilters?: MapFilters
 }
 
 /** The settings as they were saved; nothing where the file is missing or is not ours. */
@@ -49,8 +52,8 @@ export function readSettings(file: string): Settings {
   try {
     const read: unknown = JSON.parse(readFileSync(file, 'utf8'))
     if (typeof read !== 'object' || !read) return {}
-    const { gameFolder, setupDone, onTop, lan, lanCode, zoom, noGpu, lang, langAsked, seenVersion, workspaces, layouts } = read as Record<string, unknown>
-    const spaces = workspacesOf(workspaces), laid = layoutsOf(layouts)
+    const { gameFolder, setupDone, onTop, lan, lanCode, zoom, noGpu, lang, langAsked, seenVersion, workspaces, layouts, mapFilters } = read as Record<string, unknown>
+    const spaces = workspacesOf(workspaces), laid = layoutsOf(layouts), filters = mapFiltersOf(mapFilters)
     return {
       ...(typeof gameFolder === 'string' ? { gameFolder } : {}),
       ...(setupDone === true ? { setupDone } : {}),
@@ -64,6 +67,7 @@ export function readSettings(file: string): Settings {
       ...(typeof seenVersion === 'string' && /^\d+\.\d+\.\d+$/.test(seenVersion) ? { seenVersion } : {}),
       ...(spaces ? { workspaces: spaces } : {}),
       ...(laid ? { layouts: laid } : {}),
+      ...(filters ? { mapFilters: filters } : {}),
     }
   } catch {
     return {}

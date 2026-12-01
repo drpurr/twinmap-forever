@@ -42,6 +42,7 @@ declare global {
       setOnTop: (on: boolean) => Promise<void>
       setZoom: (zoom: number) => Promise<void>
       setLayouts: (kept: import('../../shared/layouts').Layouts) => Promise<void>
+      setMapFilters: (kept: import('../../shared/layers').MapFilters) => Promise<void>
       setGpu: (on: boolean) => Promise<void>
       restart: () => Promise<void>
       lang: () => Promise<string>

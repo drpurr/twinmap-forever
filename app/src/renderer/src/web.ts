@@ -88,6 +88,7 @@ if (!inApp) {
     setOnTop: () => Promise.resolve(),
     setZoom: () => Promise.resolve(),
     setLayouts: () => Promise.resolve(), // a phone has the default layouts
+    setMapFilters: () => Promise.resolve(), // a phone keeps its filters in its own browser
     setGpu: () => Promise.resolve(),
     restart: () => Promise.resolve(),
     lang: call('lang', 'enUS'),

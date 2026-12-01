@@ -2,7 +2,7 @@
   // The map: the game's own pictures of the two continents, the names of the zones, and the
   // character as an arrow. It follows the character until the player drags the map away.
   // Inside a dungeon or a raid it shows that instead: its rooms, its bosses, its entrance.
-  import { TILES } from './web'
+  import { inApp, TILES } from './web'
   import { arrow as arrowLook } from './arrow.svelte'
   import { graphics, setGraphics } from './graphics.svelte'
   import { lower, QUALITIES, qualityOf, type Quality } from '../../shared/quality'
@@ -38,7 +38,7 @@
   import { gatherColour, GATHER_SKILL, HERBS, iconOf, ORES, panelFor, serves, type FixedLayer, type FixedPin, type Travel } from '../../shared/services'
   import { pictureOfBlock, tileOfPicture } from '../../shared/pixels'
   import { WORLDS } from '../../shared/world'
-  import { groupName, LAYER_GROUPS, layerName, layersFrom, type LayerId } from '../../shared/layers'
+  import { groupName, LAYER_GROUPS, layerName, layersFrom, type LayerId, type MapFilters } from '../../shared/layers'
   import { hearthInn, notLearned } from '../../shared/hearth'
   import { fitNames, tierRank, tierShows, type Avoid, type NameBox, type NameTier, type Place } from '../../shared/places'
   import { knowLand, placeText, RUN, wayTo, zoneAt, type Size } from '../../shared/point-label'
@@ -65,7 +65,7 @@
   // at: when the position was read off the game, in milliseconds.
   // insideReady: the rooms of the buildings are converted, and their list can be asked for.
   // parchment: the continents (by their folder) whose game map is made (main/parchment.ts), with the colour of its sea.
-  let { flights, bind, stone, fast = false, shortestPath = false, planned = $bindable(null), pos, group = [], at: readAt, insideReady, quests = [], fixed = [], side, live = false, inbox = null, removed = [], set = [], gameFollows = null, journey = null, route = noRoute(), guidePlaces = [], guideTarget = null, marked = [], onroute, onnpc, onsettings, kills, death = null, parchment, gameTime = null, gameTimeAt, skills, xpLevel, level, back = $bindable(null), looking = $bindable(null), noted = false, floors = $bindable({ levels: 0, upTo: 0, open: false }) }: { flights?: number[]; bind?: string; stone?: number; fast?: boolean; shortestPath?: boolean; planned?: Journey | null; noted?: boolean; floors?: { levels: number; upTo: number; open: boolean }; parchment?: Record<string, number[]>; gameTime?: number | null; gameTimeAt?: number; kills?: unknown; skills?: unknown; xpLevel?: number | null; level?: number; death?: Death | null; back?: (DeathPlace & { name: string; door: boolean }) | null; looking?: { zone: string; where: string } | null; journey?: Journey | null; guidePlaces?: GuideMark[]; guideTarget?: (GuideTarget & { source: string }) | null; pos: Position | undefined; at: number | undefined; insideReady: boolean; quests?: QuestPin[]; fixed?: FixedPin[]; side?: string; live?: boolean; inbox?: Inbox | null; removed?: string[]; set?: GameMark[]; gameFollows?: Pin | null; route?: Route; marked?: number[]; onroute?: (stop: Stop) => void; onnpc?: (pin: FixedPin | null) => void; onsettings?: (category: string) => void; group?: Companion[] } = $props()
+  let { flights, bind, stone, fast = false, shortestPath = false, planned = $bindable(null), pos, group = [], at: readAt, insideReady, quests = [], fixed = [], side, live = false, inbox = null, removed = [], set = [], gameFollows = null, journey = null, route = noRoute(), guidePlaces = [], guideTarget = null, marked = [], onroute, onnpc, onsettings, kills, death = null, parchment, gameTime = null, gameTimeAt, skills, xpLevel, level, back = $bindable(null), looking = $bindable(null), noted = false, floors = $bindable({ levels: 0, upTo: 0, open: false }), savedFilters }: { flights?: number[]; bind?: string; stone?: number; fast?: boolean; shortestPath?: boolean; planned?: Journey | null; noted?: boolean; floors?: { levels: number; upTo: number; open: boolean }; savedFilters?: MapFilters; parchment?: Record<string, number[]>; gameTime?: number | null; gameTimeAt?: number; kills?: unknown; skills?: unknown; xpLevel?: number | null; level?: number; death?: Death | null; back?: (DeathPlace & { name: string; door: boolean }) | null; looking?: { zone: string; where: string } | null; journey?: Journey | null; guidePlaces?: GuideMark[]; guideTarget?: (GuideTarget & { source: string }) | null; pos: Position | undefined; at: number | undefined; insideReady: boolean; quests?: QuestPin[]; fixed?: FixedPin[]; side?: string; live?: boolean; inbox?: Inbox | null; removed?: string[]; set?: GameMark[]; gameFollows?: Pin | null; route?: Route; marked?: number[]; onroute?: (stop: Stop) => void; onnpc?: (pin: FixedPin | null) => void; onsettings?: (category: string) => void; group?: Companion[] } = $props()
 
   const TOP_ZOOM = 7 // the detail of the game itself: the picture of a block is four tiles
   const PARCHMENT_ZOOM = 5 // the detail of the game's map (main/parchment.ts): about 4 yards a pixel
@@ -109,7 +109,8 @@
   // The layers the player wants on the map: remembered from one run of the app to the next.
   // The flight routes started ticked until 1.3.1, and every choice is saved from the first run: they are unticked once
   // for who has the app already, and are the player's choice from then on.
-  let layers = $state(layersFrom(localStorage.getItem('layers'), localStorage.getItem('routesOff') ? [] : ['routes']))
+  // In the app's own window they are kept in settings.json (savedFilters): the page's own storage may not outlive a run.
+  let layers = $state(untrack(() => savedFilters?.layers) ?? layersFrom(localStorage.getItem('layers'), localStorage.getItem('routesOff') ? [] : ['routes']))
   localStorage.setItem('routesOff', '1')
   let layersOpen = $state(false)
   // Of ore and herbs: the kinds turned off ("ore:copper", "herbs:Peacebloom") and the layers whose grey kinds are
@@ -122,8 +123,8 @@
       return []
     }
   }
-  let kindsOff = $state(savedList('kindsOff'))
-  let hideGrey = $state(savedList('hideGrey'))
+  let kindsOff = $state(untrack(() => savedFilters?.kindsOff) ?? savedList('kindsOff'))
+  let hideGrey = $state(untrack(() => savedFilters?.hideGrey) ?? savedList('hideGrey'))
   let kindsOpen = $state<'ore' | 'herbs' | null>(null)
   const toggled = (list: string[], one: string, on: boolean): string[] => (on ? [...new Set([...list, one])] : list.filter((x) => x !== one))
   // The point the player clicked, with its label: in map units, and where that is in the map's box now.
@@ -2337,11 +2338,21 @@
     localStorage.setItem('dungeonRoute', on ? '1' : '0')
   }
 
+  // In the app's own window the filters go to settings.json too, half a second after the last change.
+  let filtersTimer: ReturnType<typeof setTimeout> | undefined
+  function keepFilters(): void {
+    if (!inApp) return
+    const kept = { layers: $state.snapshot(layers), kindsOff: [...kindsOff], hideGrey: [...hideGrey] }
+    clearTimeout(filtersTimer)
+    filtersTimer = setTimeout(() => void window.twinmap.setMapFilters(kept), 500)
+  }
+
   // The choices are saved as they are made, and the map follows them.
   $effect(() => {
     localStorage.setItem('layers', JSON.stringify(layers))
     localStorage.setItem('kindsOff', JSON.stringify(kindsOff))
     localStorage.setItem('hideGrey', JSON.stringify(hideGrey))
+    keepFilters()
     if (!map) return
     layout()
     if (layers.bosses) pins.addTo(map)

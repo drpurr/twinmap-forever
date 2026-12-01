@@ -33,6 +33,7 @@ import type { Answer, Asked, Sources } from './questie-worker'
 import startQuestieWorker from './questie-worker?nodeWorker'
 import { langFor, langNow, offerAll, offered, planned, setLang, t } from '../shared/i18n'
 import { layoutsOf } from '../shared/layouts'
+import { mapFiltersOf } from '../shared/layers'
 import { addonHearsFonts, addonsFolder, askLangOf, newsSinceOf, readSettings, setupStatus, writeSettings } from './setup'
 import { planLegsFrom, tripChanged, tripOf } from './trip'
 import { hear, installChannel, removeSlots, send as sendSignal, sendOld, sentParts } from './signal'
@@ -598,7 +599,7 @@ function createWindow(): void {
   // turns it on in the settings. The same page, the same map files, and what a page may ask for above.
   let lan: Lan | null = null
   let lanWord: SetupStatus['lan'] = null
-  const lookSetup = (): SetupStatus => ({ ...setupStatus(gameFolder, settings, app.getVersion()), ...(process.platform === 'darwin' ? { mac: true, ...(!captureAllowed() ? { screenRecording: false } : {}) } : {}), lan: lanWord, zoom: settings.zoom ?? 1, gpu: { chosen: settings.noGpu !== true, running: GPU }, lang: langNow(), langs: planned(), gameLang: gameLang(), askLang, newsSince: newsSinceOf(settings, app.getVersion()), ...(settings.workspaces ? { workspaces: settings.workspaces } : {}), ...(settings.layouts ? { layouts: settings.layouts } : {}) })
+  const lookSetup = (): SetupStatus => ({ ...setupStatus(gameFolder, settings, app.getVersion()), ...(process.platform === 'darwin' ? { mac: true, ...(!captureAllowed() ? { screenRecording: false } : {}) } : {}), lan: lanWord, zoom: settings.zoom ?? 1, gpu: { chosen: settings.noGpu !== true, running: GPU }, lang: langNow(), langs: planned(), gameLang: gameLang(), askLang, newsSince: newsSinceOf(settings, app.getVersion()), ...(settings.workspaces ? { workspaces: settings.workspaces } : {}), ...(settings.layouts ? { layouts: settings.layouts } : {}), ...(settings.mapFilters ? { mapFilters: settings.mapFilters } : {}) })
   const lanUrl = async (): Promise<void> => {
     if (!lan) return
     const address = await homeAddress()
@@ -939,6 +940,13 @@ function createWindow(): void {
   // app stays in English, as it was before the update.
   // What's new closed (WhatsNew.svelte): this version's news are seen, and show again only from Settings.
 
+  // The map's filters as the window left them: kept for the next start, not told back to the page.
+  ipcMain.handle('set-map-filters', (_event, kept: unknown) => {
+    const filters = mapFiltersOf(kept)
+    if (!filters) return
+    settings.mapFilters = filters
+    writeSettings(settingsFile, settings)
+  })
   // The layouts of the cockpit as the window left them: kept for the next start, not told back to the page.
   ipcMain.handle('set-layouts', (_event, kept: unknown) => {
     const laid = layoutsOf(kept)
@@ -1212,6 +1220,7 @@ function createWindow(): void {
     ipcMain.removeHandler('open-curseforge')
     ipcMain.removeHandler('open-price-site')
     ipcMain.removeHandler('set-layouts')
+    ipcMain.removeHandler('set-map-filters')
     ipcMain.removeHandler('open-feedback')
     ipcMain.removeHandler('set-on-top')
     ipcMain.removeHandler('set-zoom')

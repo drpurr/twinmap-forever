@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { defaultLayouts, dungeonSwitch, layoutsOf, type Layouts } from './layouts'
+import { mapFiltersOf } from './layers'
 
 const first = (): Layouts => defaultLayouts({ questing: 'Questing', dungeon: 'Dungeon' })
 
@@ -43,5 +44,16 @@ describe('dungeonSwitch', () => {
   it('does not go back to a layout deleted meanwhile', () => {
     const l1 = { ...l, layouts: l.layouts.filter((x) => x.id !== 'questing') }
     expect(dungeonSwitch(l1, { current: 'dungeon', before: 'questing' }, false, true)).toEqual({ current: 'dungeon', before: null })
+  })
+})
+
+describe('mapFiltersOf', () => {
+  it('keeps the layers chosen, and kinds as names; nothing of ours is undefined', () => {
+    const f = mapFiltersOf({ layers: { routes: true }, kindsOff: ['ore:copper', 7, ''], hideGrey: ['herbs'] })
+    expect(f?.layers.routes).toBe(true)
+    expect(f?.kindsOff).toEqual(['ore:copper'])
+    expect(f?.hideGrey).toEqual(['herbs'])
+    expect(mapFiltersOf({ kindsOff: [] })).toBeUndefined()
+    expect(mapFiltersOf(null)).toBeUndefined()
   })
 })

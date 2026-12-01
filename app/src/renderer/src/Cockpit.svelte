@@ -14,6 +14,7 @@
   import Floors from './Floors.svelte'
   import Timeline from './Timeline.svelte'
   import Glyph from './Glyph.svelte'
+  import Xp from './Xp.svelte'
 
   let {
     small,
@@ -24,8 +25,7 @@
     onfloor,
     line,
     onstation,
-    xp,
-    xpText,
+    experience,
   }: {
     small: boolean
     group: Companion[]
@@ -35,12 +35,11 @@
     onfloor: (level: number) => void
     line: Line | null
     onstation: (s: Station) => void
-    xp: { percent: number; rested: number } | null
-    xpText: string
+    experience: { level: number | undefined; xp: number | undefined; max: number | undefined; percent: number | null; rested: number }
   } = $props()
 
   // What each widget is: a block of Now moved in (hosted), one that stays in a fight (keep), its width at first.
-  const KIND: Record<WidgetId, { hosted?: boolean; keep?: boolean; width?: number }> = {
+  const KIND: Record<WidgetId, { hosted?: boolean; keep?: boolean; width?: number; fill?: number }> = {
     next: { hosted: true, keep: true, width: 300 },
     attention: { hosted: true },
     pins: { hosted: true },
@@ -51,6 +50,18 @@
     party: { keep: true, width: 240 },
     floors: { width: 240 },
     bosses: { width: 250 },
+    xp: { width: 320, fill: 52 },
+    // The parts of Character and the Auction House: the same live part as on its page, there while the map shows.
+    character: { hosted: true, width: 460, fill: 560 },
+    bags: { hosted: true, width: 440, fill: 380 },
+    bank: { hosted: true, width: 440, fill: 380 },
+    inventory: { hosted: true, width: 640, fill: 420 },
+    professions: { hosted: true, width: 520, fill: 420 },
+    spellbook: { hosted: true, width: 520, fill: 420 },
+    talents: { hosted: true, width: 600, fill: 460 },
+    search: { hosted: true, width: 760, fill: 480 },
+    mine: { hosted: true, width: 600, fill: 420 },
+    alerts: { hosted: true, width: 520, fill: 380 },
   }
 
   let w = $state(0), h = $state(0), tl = $state(0)
@@ -80,16 +91,11 @@
   <div class="maphost" class:hidden={cockpit.view !== 'map'} style:--lift="{lift}px" use:host={'map'}></div>
 
   {#if cockpit.view === 'map'}
-    {#if xp}
-      <div class="xp" role="progressbar" aria-label={xpText} aria-valuenow={Math.floor(xp.percent)} title={xpText}>
-        <i style:width="{xp.percent}%"></i><b style:left="{xp.percent}%" style:width="{xp.rested}%"></b>
-      </div>
-    {/if}
 
     {#if small}
       <div class="sheet" style:bottom="{foot}px" bind:offsetHeight={sheet}>
         {#each placed as [id, at] (id)}
-          <Widget {id} {at} title={titleOf(id)} {room} size={{ w, h }} stacked hosted={KIND[id].hosted} keep={KIND[id].keep}>
+          <Widget {id} {at} title={titleOf(id)} {room} size={{ w, h }} stacked hosted={KIND[id].hosted} keep={KIND[id].keep} fill={KIND[id].fill}>
             {@render body(id)}
           </Widget>
         {/each}
@@ -97,7 +103,7 @@
     {:else}
       <div class="layer">
         {#each placed as [id, at] (id)}
-          <Widget {id} {at} title={titleOf(id)} {room} size={{ w, h }} hosted={KIND[id].hosted} keep={KIND[id].keep} width={KIND[id].width}>
+          <Widget {id} {at} title={titleOf(id)} {room} size={{ w, h }} hosted={KIND[id].hosted} keep={KIND[id].keep} width={KIND[id].width} fill={KIND[id].fill}>
             {@render body(id)}
           </Widget>
         {/each}
@@ -142,7 +148,7 @@
 </div>
 
 {#snippet body(id: WidgetId)}
-  {#if id === 'party'}<Party {group} />{:else if id === 'bosses'}<Bosses {inst} {kills} />{:else if id === 'floors'}<Floors {floors} onpick={onfloor} />{/if}
+  {#if id === 'party'}<Party {group} />{:else if id === 'bosses'}<Bosses {inst} {kills} />{:else if id === 'floors'}<Floors {floors} onpick={onfloor} />{:else if id === 'xp'}<Xp {...experience} />{/if}
 {/snippet}
 
 <style>
@@ -185,33 +191,6 @@
     left: 0;
     right: 0;
     height: 1px;
-  }
-  /* Experience: a thin line along the top edge of the map, rested after the filled part. */
-  .xp {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    z-index: 1004;
-    height: 3px;
-    background: color-mix(in srgb, var(--md-on-surface) 10%, transparent);
-  }
-  .xp i,
-  .xp b {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-  }
-  .xp i {
-    left: 0;
-    background: var(--xp-top);
-  }
-  .xp b {
-    background: var(--rested);
-    opacity: 0.7;
-  }
-  .xp:hover {
-    height: 6px;
   }
   .sheet {
     position: absolute;

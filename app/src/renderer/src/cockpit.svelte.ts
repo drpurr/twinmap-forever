@@ -6,7 +6,7 @@
 // The layouts are the player's (shared/layouts.ts): as many as they like, Ctrl+1 to 9, one shown by itself in instances.
 import { t } from '../../shared/i18n'
 import { AUCTION } from '../../shared/workspaces'
-import { defaultLayouts, dungeonSwitch, layoutsOf, OPACITY, WIDGETS, type Layout, type Layouts, type Placed, type WidgetId } from '../../shared/layouts'
+import { defaultLayouts, dungeonSwitch, layoutsOf, OPACITY, type Layout, type Layouts, type Placed, type WidgetId } from '../../shared/layouts'
 
 /** What fills the window: the map with its widgets, the Character view, or the Auction House (P2 makes the last two sheets). */
 export type View = 'map' | 'character' | 'ah'
@@ -43,6 +43,13 @@ const TITLES: Record<string, () => string> = {
   party: () => t('app.layout.party'),
   floors: () => t('app.layout.floors'),
   bosses: () => t('app.layout.bosses'),
+  xp: () => t('app.panel.experience'),
+  character: () => t('app.top.character'),
+  bags: () => t('items.places.bags'),
+  bank: () => t('items.places.bank'),
+  search: () => t('app.top.auctionSearch'),
+  mine: () => t('auction.nav.mine'),
+  alerts: () => t('auction.nav.alerts'),
   inventory: () => t('app.top.inventory'),
   professions: () => t('app.top.professions'),
   spellbook: () => t('app.top.spellbook'),
@@ -115,7 +122,8 @@ function lay(id: string): void {
 
 /** Shows what holds this section: the map, Character, or the Auction House. False for one it does not know. */
 export function reach(id: string): boolean {
-  if (id === 'map' || (WIDGETS as readonly string[]).includes(id)) cockpit.view = 'map'
+  // A part of a page the layout shows as a widget is reached on the map.
+  if (id === 'map' || current()?.widgets[id as WidgetId]) cockpit.view = 'map'
   else if ((CHARACTER_VIEW as readonly string[]).includes(id)) cockpit.view = 'character'
   else if (id === 'search' || (AUCTION as readonly string[]).includes(id)) cockpit.view = 'ah'
   else return false

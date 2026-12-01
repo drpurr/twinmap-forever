@@ -73,3 +73,21 @@ export function layersFrom(saved: string | null, anew: readonly LayerId[] = []):
   for (const group of LAYER_GROUPS) for (const layer of group.layers) choices[layer.id] = typeof kept[layer.id] === 'boolean' && !anew.includes(layer.id) ?(kept[layer.id] as boolean) : !('off' in layer)
   return choices
 }
+
+/** The map's filters as the app's own window keeps them in settings.json, from one run to the next: the layers, the kinds
+ * of ore and herbs turned off ("ore:copper"), and the layers whose grey kinds are hidden. A phone keeps its own. */
+export interface MapFilters {
+  layers: LayerChoices
+  kindsOff: string[]
+  hideGrey: string[]
+}
+
+const named = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.length > 0 && x.length <= 80).slice(0, 500) : [])
+
+/** Filters as they were kept, checked; undefined for nothing of ours. */
+export function mapFiltersOf(v: unknown): MapFilters | undefined {
+  if (typeof v !== 'object' || !v) return undefined
+  const f = v as Record<string, unknown>
+  if (typeof f.layers !== 'object' || !f.layers) return undefined
+  return { layers: layersFrom(JSON.stringify(f.layers)), kindsOff: named(f.kindsOff), hideGrey: named(f.hideGrey) }
+}
