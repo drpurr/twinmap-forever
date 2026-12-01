@@ -1,5 +1,6 @@
 // The first run: its pages, one thing each, and what each says.
 import type { Workspaces } from './workspaces'
+import type { Layouts } from './layouts'
 import type { LinkStatus } from './link'
 import { tilesHelp, type TilesStatus } from './tiles-status'
 import { num, t } from './i18n'
@@ -44,6 +45,8 @@ export interface SetupStatus {
   newsSince?: string | null
   /** The workspaces kept (M20), in the app's own window only: missing until laid out once, and on a phone. */
   workspaces?: Workspaces
+  /** The layouts of the cockpit kept (shared/layouts.ts), in the app's own window only: missing until changed once. */
+  layouts?: Layouts
 }
 
 /** Where the addon is published. The app never installs it itself: every install is one CurseForge counts. */

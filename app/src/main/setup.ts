@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { after, type SetupStatus } from '../shared/setup'
 import { ZOOMS } from '../shared/window'
 import { workspacesOf, type Workspaces } from '../shared/workspaces'
+import { layoutsOf, type Layouts } from '../shared/layouts'
 import { questieFile } from './questie'
 import { shortestPathFolder } from './walk'
 import { GUIDE_FOLDERS } from '../shared/guide'
@@ -39,6 +40,8 @@ export interface Settings {
   seenVersion?: string
   /** The workspaces of the window and the one open (M20), as the renderer laid them out; missing until it first did. */
   workspaces?: Workspaces
+  /** The layouts of the cockpit (shared/layouts.ts), as the renderer left them; missing until it first changed them. */
+  layouts?: Layouts
 }
 
 /** The settings as they were saved; nothing where the file is missing or is not ours. */
@@ -46,8 +49,8 @@ export function readSettings(file: string): Settings {
   try {
     const read: unknown = JSON.parse(readFileSync(file, 'utf8'))
     if (typeof read !== 'object' || !read) return {}
-    const { gameFolder, setupDone, onTop, lan, lanCode, zoom, noGpu, lang, langAsked, seenVersion, workspaces } = read as Record<string, unknown>
-    const spaces = workspacesOf(workspaces)
+    const { gameFolder, setupDone, onTop, lan, lanCode, zoom, noGpu, lang, langAsked, seenVersion, workspaces, layouts } = read as Record<string, unknown>
+    const spaces = workspacesOf(workspaces), laid = layoutsOf(layouts)
     return {
       ...(typeof gameFolder === 'string' ? { gameFolder } : {}),
       ...(setupDone === true ? { setupDone } : {}),
@@ -60,6 +63,7 @@ export function readSettings(file: string): Settings {
       ...(typeof lang === 'string' && /^([a-z]{2}[A-Z]{2}|pseudo(-[a-z]{2})?)$/.test(lang) ? { lang } : {}),
       ...(typeof seenVersion === 'string' && /^\d+\.\d+\.\d+$/.test(seenVersion) ? { seenVersion } : {}),
       ...(spaces ? { workspaces: spaces } : {}),
+      ...(laid ? { layouts: laid } : {}),
     }
   } catch {
     return {}
