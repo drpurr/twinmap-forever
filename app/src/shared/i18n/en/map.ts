@@ -254,7 +254,7 @@ export default {
   // The band of the next stop of the route, at the top of the side panel, and the list of its stops (NextStop.svelte).
   nextStop: {
     // With no route: one line.
-    none: 'No route. Click the map to add a stop.',
+    none: 'No route. Ctrl+click the map to add a stop.',
     // The heading of the band.
     title: 'Next stop',
     // At the right of the heading. {n}: the number of the stop, {of}: how many there are.

@@ -180,7 +180,7 @@ export default {
   },
 
   nextStop: {
-    none: '没有路线。点击地图以添加途经点。',
+    none: '没有路线。按住 Ctrl 点击地图以添加途经点。',
     title: '下一个途经点',
     count: '{n}/{of}',
     complete: '路线已完成',

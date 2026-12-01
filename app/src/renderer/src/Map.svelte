@@ -1466,10 +1466,13 @@
       for (const n of named) n.sizes = {}
       layout()
     })
-    // A click on the world map puts the label on that point; with a label open, it only closes it. Inside a dungeon
-    // there is nothing to say of a point yet.
+    // A Ctrl+click on the world map puts the label on that point (a plain click pans and picks pins, never opens it; a
+    // tap or the space bar still does); with a label open, any click only closes it. Inside a dungeon there is nothing
+    // to say of a point yet.
     made.on('click', (e) => {
       if (labelled) return void (labelled = null)
+      const how = e.originalEvent as PointerEvent | undefined
+      if (how && !how.ctrlKey && !how.metaKey && how.pointerType !== 'touch') return void (inside && (insideNpc = null))
       if (inside) return void (insideNpc = null)
       if (holder.clientWidth < 640) layersOpen = false // on a narrow map the menu would lie over the label
       const units = { x: e.latlng.lng, y: -e.latlng.lat }, found = zoneAt(maps, continent, units)

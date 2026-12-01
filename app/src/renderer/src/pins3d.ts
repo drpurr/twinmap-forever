@@ -135,7 +135,7 @@ export class Pins3d {
         pin = this.hit(x, y)
       if (pin) return void pin.fire('click')
       const at = this.terrain.pick(x, y)
-      if (at) this.map.fire('click', { latlng: L.latLng(-at.z / YARDS_PER_UNIT, at.x / YARDS_PER_UNIT), containerPoint: L.point(x, y) })
+      if (at) this.map.fire('click', { latlng: L.latLng(-at.z / YARDS_PER_UNIT, at.x / YARDS_PER_UNIT), containerPoint: L.point(x, y), originalEvent: e })
     })
   }
 

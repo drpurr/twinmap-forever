@@ -181,7 +181,7 @@ export default {
   },
 
   nextStop: {
-    none: '경로가 없습니다. 지도를 클릭하여 경유지를 추가하십시오.',
+    none: '경로가 없습니다. Ctrl 키를 누른 채 지도를 클릭하여 경유지를 추가하십시오.',
     title: '다음 경유지',
     count: '{n}/{of}',
     complete: '경로 완료',

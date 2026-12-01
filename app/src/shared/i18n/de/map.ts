@@ -176,7 +176,7 @@ export default {
   },
 
   nextStop: {
-    none: 'Keine Route. Klickt auf die Karte, um einen Wegpunkt hinzuzufügen.',
+    none: 'Keine Route. Klickt mit Strg auf die Karte, um einen Wegpunkt hinzuzufügen.',
     title: 'Nächster Wegpunkt',
     count: '{n} von {of}',
     complete: 'Route abgeschlossen',

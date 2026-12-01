@@ -176,7 +176,7 @@ export default {
   },
 
   nextStop: {
-    none: 'Aucun itinéraire. Cliquez sur la carte pour ajouter une étape.',
+    none: 'Aucun itinéraire. Faites Ctrl+clic sur la carte pour ajouter une étape.',
     title: 'Prochaine étape',
     count: '{n} sur {of}',
     complete: 'Itinéraire terminé',

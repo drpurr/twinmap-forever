@@ -176,7 +176,7 @@ export default {
   },
 
   nextStop: {
-    none: 'Sin ruta. Haz clic en el mapa para añadir una parada.',
+    none: 'Sin ruta. Haz Ctrl+clic en el mapa para añadir una parada.',
     title: 'Siguiente parada',
     count: '{n} de {of}',
     complete: 'Ruta completada',
