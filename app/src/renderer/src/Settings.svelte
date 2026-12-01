@@ -299,8 +299,10 @@
     width: min(920px, calc(100vw - 32px));
     height: min(640px, calc(100vh - 32px));
     padding: 0;
-    border: 1px solid var(--bronze-600);
-    box-shadow: 0 0 0 1px #000, 0 12px 40px #000c;
+    border: 0;
+    border-radius: var(--md-shape-xl);
+    background: var(--md-surface-container-high);
+    box-shadow: var(--md-elevation-3);
     overflow: hidden;
     color: var(--text);
   }
@@ -309,7 +311,7 @@
     grid-template-columns: auto minmax(0, 1fr);
   }
   dialog::backdrop {
-    background: #000a;
+    background: color-mix(in srgb, var(--md-scrim) 32%, transparent);
   }
   nav {
     display: flex;
@@ -323,9 +325,8 @@
   }
   h1 {
     margin: 0 12px 14px;
-    font: var(--t-title);
-    color: var(--gold);
-    text-shadow: 0 1px 0 #000;
+    font: 400 24px/32px var(--font);
+    color: var(--md-on-surface);
   }
   nav button {
     display: flex;
@@ -478,7 +479,7 @@
     min-height: 36px;
   }
   .found div + div {
-    box-shadow: inset 0 1px 0 #ffffff12;
+    border-top: 1px solid var(--md-outline-variant);
   }
   .found dt {
     display: flex;
@@ -549,12 +550,8 @@
   kbd {
     min-width: 26px;
     padding: 1px 7px;
-    border-radius: 3px;
-    background: linear-gradient(var(--stone-500), var(--stone-700));
-    box-shadow:
-      0 0 0 1px var(--bronze-600),
-      0 0 0 2px #000,
-      inset 0 1px 0 #ffffff2e;
+    border-radius: var(--md-shape-xs);
+    background: var(--md-surface-container-highest);
     font: 500 13px/20px var(--font);
     color: var(--gold);
     text-align: center;
@@ -582,7 +579,7 @@
     text-wrap: pretty;
   }
   details details {
-    box-shadow: inset 0 -1px 0 #ffffff14;
+    border-bottom: 1px solid var(--md-outline-variant);
     color: var(--text);
   }
   summary {

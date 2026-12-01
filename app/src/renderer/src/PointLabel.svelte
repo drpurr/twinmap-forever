@@ -189,7 +189,6 @@
     margin: 0 20px 0 0;
     font: 400 18px/22px var(--display);
     color: var(--gold);
-    text-shadow: 0 1px 0 #000;
   }
   .pic {
     width: 22px;
@@ -211,7 +210,6 @@
     background: none;
     font: 400 18px/22px var(--display);
     color: var(--gold);
-    text-shadow: 0 1px 0 #000;
   }
   .name:hover {
     border-color: var(--bronze-600);

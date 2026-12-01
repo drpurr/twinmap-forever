@@ -690,45 +690,37 @@
 
   .top {
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     gap: 24px;
     height: 46px;
-    /* Room on the right for the three buttons Windows draws; the moulding takes the last 6 px. */
-    padding: 0 154px 6px 16px;
-    /* From the top: the bronze moulding along the bottom, 6 px; the grain; the ground. */
-    background:
-      linear-gradient(#000, var(--bronze-700) 18%, var(--bronze-300) 42%, var(--bronze-600) 62%, var(--bronze-900) 86%, #000) bottom / 100% 6px no-repeat,
-      var(--grain),
-      linear-gradient(var(--stone-600), var(--stone-900) 55%, var(--stone-950));
+    /* Room on the right for the three buttons Windows draws. An M3 top app bar: the container surface, a hairline under it. */
+    padding: 0 154px 0 16px;
+    background: var(--md-surface-container);
+    border-bottom: 1px solid var(--md-outline-variant);
     white-space: nowrap;
     -webkit-app-region: drag;
   }
 
-  /* An entry of the top row. The section on show is a tab that touches the moulding. */
+  /* An entry of the top row. The section on show is an M3 navigation pill in the secondary container. */
   .tab,
   .entry {
-    padding: 0 14px;
-    border: 1px solid transparent;
-    border-bottom: 0;
-    border-radius: 5px 5px 0 0;
+    padding: 0 16px;
+    border: 0;
+    border-radius: var(--md-shape-full);
     background: none;
     font: var(--t-nav);
     color: var(--nav-rest);
-    text-shadow: 0 1px 0 #000;
     cursor: pointer;
     -webkit-app-region: no-drag;
   }
   .tab:hover,
   .entry:hover {
-    color: var(--text);
+    color: var(--md-on-surface);
+    background: color-mix(in srgb, var(--md-on-surface) var(--md-hover), transparent);
   }
   .tab[aria-current] {
-    border-color: var(--bronze-500);
-    background: linear-gradient(var(--stone-500), var(--stone-700));
-    box-shadow:
-      inset 0 1px 0 #fff4,
-      0 0 0 1px #000;
-    color: var(--gold);
+    background: var(--md-secondary-container);
+    color: var(--md-on-secondary-container);
   }
   /* Settings sit at the far end, after the state of the link. */
   .entry {
@@ -740,7 +732,7 @@
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    height: 33px; /* the line of the entries, also when the glyph stands alone */
+    height: 32px; /* the line of the entries, also when the glyph stands alone */
   }
   /* The sections and the entries keep their width: the search and the name of the character give (Search, Picker). */
   nav,
@@ -757,7 +749,6 @@
     gap: 6px;
     margin: 0;
     line-height: 31px; /* on the line of the entries beside it */
-    padding-bottom: 2px;
   }
   /* The state of the link is a button: pause and resume. Quiet until the pointer is on it. */
   button.status {
@@ -765,24 +756,23 @@
     margin-top: 2px;
     padding: 0 6px 0 10px;
     line-height: 1;
-    border: 1px solid transparent;
-    border-radius: 5px;
+    border: 0;
+    border-radius: var(--md-shape-full);
     background: none;
     font: var(--t-nav);
     color: var(--nav-rest);
-    text-shadow: 0 1px 0 #000;
     cursor: pointer;
     -webkit-app-region: no-drag;
   }
   button.status:hover {
-    border-color: var(--bronze-500);
-    color: var(--text);
+    background: color-mix(in srgb, var(--md-on-surface) var(--md-hover), transparent);
+    color: var(--md-on-surface);
   }
   button.status .toggle {
     display: inline-flex;
     margin-left: 4px;
     padding-left: 7px;
-    border-left: 1px solid #fff2;
+    border-left: 1px solid var(--md-outline-variant);
     color: var(--text-dim);
   }
   button.status:hover .toggle,
@@ -804,7 +794,6 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    box-shadow: 0 0 0 1px #000;
   }
   .status .done {
     background: var(--done);
@@ -857,13 +846,12 @@
     -webkit-app-region: no-drag;
   }
   .unspace:hover {
-    background: #0008;
+    background: color-mix(in srgb, var(--md-on-surface) var(--md-hover), transparent);
     color: var(--text);
   }
   .tab.new {
     padding: 0 10px;
-    border: 1px dashed var(--bronze-600);
-    border-bottom: 0;
+    border: 1px dashed var(--md-outline);
     color: var(--text-dim);
   }
   .tab.new:disabled {
@@ -942,8 +930,8 @@
   }
   .edit[aria-pressed='true'] {
     border-color: var(--gold);
-    background: #eacba426;
-    color: var(--gold);
+    background: var(--md-secondary-container);
+    color: var(--md-on-secondary-container);
   }
   .editbar {
     position: absolute;
@@ -953,8 +941,8 @@
     align-items: center;
     gap: 8px;
     padding: 0 12px;
-    background: var(--stone-950);
-    box-shadow: inset 0 -2px 0 var(--gold);
+    background: var(--md-primary-container);
+    color: var(--md-on-primary-container);
     white-space: nowrap;
   }
   .editbar .hint {
@@ -1014,15 +1002,16 @@
     position: absolute;
     inset: 0;
     z-index: 2000;
-    border: 2px solid var(--gold);
-    box-shadow: inset 0 0 24px #eacba470;
+    border: 2px solid var(--md-primary);
+    border-radius: var(--md-shape-m);
     pointer-events: none;
   }
   /* The drop zones: a gold veil with a full gold edge (M20-F1, drop B). */
   :global(.dockview-theme-twinmap .dv-drop-target-selection),
   :global(.dockview-theme-twinmap .dv-drop-target-anchor) {
-    background-color: #eacba44d !important;
-    border: 2px solid var(--gold) !important;
+    background-color: color-mix(in srgb, var(--md-primary) 24%, transparent) !important;
+    border: 2px solid var(--md-primary) !important;
+    border-radius: var(--md-shape-m);
   }
   /* The last panel of a workspace has no cross: a workspace is never empty. */
   :global(.dockview-theme-twinmap .last .dv-default-tab-action) {
@@ -1079,25 +1068,22 @@
   /* A group of more than one panel: its tabs as those of the top row (M20-F1, tabs C). */
   :global(.dockview-theme-twinmap .dv-tabs-and-actions-container) {
     padding: 0 6px;
-    box-shadow: inset 0 -1px 0 var(--bronze-600);
+    box-shadow: inset 0 -1px 0 var(--md-outline-variant);
   }
+  /* M3 secondary tabs: the active one underlined in the primary colour. */
   :global(.dockview-theme-twinmap .dv-tab) {
     margin-top: 4px;
-    padding: 0 14px;
-    border: 1px solid transparent;
-    border-bottom: 0;
-    border-radius: 5px 5px 0 0;
+    padding: 0 16px;
+    border: 0;
     background: none !important;
     font: var(--t-label);
-    text-shadow: 0 1px 0 #000;
   }
   :global(.dockview-theme-twinmap .dv-tab.dv-active-tab) {
-    border-color: var(--bronze-500);
-    background: linear-gradient(var(--stone-500), var(--stone-700)) !important;
-    box-shadow: inset 0 1px 0 #fff4;
+    color: var(--md-on-surface);
+    box-shadow: inset 0 -2px 0 var(--md-primary);
   }
-  /* The edge between two panels side by side: a bronze stud with five dots on the seam, the seam gold while the pointer
-     is on it or drags it. A double click on the one beside Now puts the panel back to its first width. */
+  /* The edge between two panels side by side: an M3 drag handle on the seam, the seam primary while the pointer is on it
+     or drags it. A double click on the one beside Now puts the panel back to its first width. */
   :global(.dockview-theme-twinmap .dv-split-view-container.dv-horizontal > .dv-sash-container > .dv-sash) {
     display: grid;
     place-items: center;
@@ -1106,25 +1092,14 @@
   }
   :global(.dockview-theme-twinmap .dv-split-view-container.dv-horizontal > .dv-sash-container > .dv-sash:not(.dv-disabled)::after) {
     content: '';
-    width: 12px;
-    height: 56px;
-    border: 1px solid #000;
-    border-radius: 6px;
-    background:
-      radial-gradient(circle, var(--gold) 1.6px, transparent 2.2px) center 14px / 12px 9px repeat-y,
-      linear-gradient(90deg, var(--bronze-300), var(--bronze-600) 55%, var(--bronze-900));
-    box-shadow:
-      0 0 0 1px #0008,
-      0 2px 6px #000c;
+    width: 4px;
+    height: 48px;
+    border-radius: var(--md-shape-full);
+    background: var(--md-outline);
   }
   :global(.dockview-theme-twinmap .dv-split-view-container.dv-horizontal > .dv-sash-container > .dv-sash:not(.dv-disabled):hover::after),
   :global(.dockview-theme-twinmap .dv-split-view-container.dv-horizontal > .dv-sash-container > .dv-sash:not(.dv-disabled):active::after) {
-    background:
-      radial-gradient(circle, #fff6dc 1.8px, transparent 2.4px) center 14px / 12px 9px repeat-y,
-      linear-gradient(90deg, var(--gold-pale), var(--bronze-300) 55%, var(--bronze-600));
-    box-shadow:
-      0 0 0 1px #000,
-      0 0 10px var(--gold);
+    background: var(--md-on-surface);
   }
   :global(.dockview-theme-twinmap .dv-split-view-container.dv-horizontal > .dv-sash-container > .dv-sash:not(.dv-disabled):hover::before),
   :global(.dockview-theme-twinmap .dv-split-view-container.dv-horizontal > .dv-sash-container > .dv-sash:not(.dv-disabled):active::before) {
@@ -1134,63 +1109,28 @@
     bottom: 0;
     left: calc(50% - 1px);
     width: 2px;
-    background: var(--gold);
-    box-shadow:
-      0 0 10px var(--gold),
-      0 0 3px var(--gold-pale);
+    background: var(--md-primary);
   }
 
   .mapbox {
     position: relative;
     height: 100%;
     overflow: hidden;
-    background: #000;
+    background: var(--md-surface-container-lowest);
+    border-radius: var(--md-shape-m);
     /* What lies over the map asks how wide and how tall it is: on a narrow one things move out of each other's way, on a
        low one the menus scroll inside it. */
     container-type: size;
   }
-  /* The bronze frame, 10 px all round, and a vignette that keeps the eye in the middle. */
-  .mapbox::after {
+  /* The map's keyboard ring, drawn just inside its rounded box. */
+  .mapbox:has(:global(.map:focus-visible))::after {
     content: '';
     position: absolute;
     inset: 0;
     z-index: 1100;
     pointer-events: none;
-    box-shadow:
-      inset 0 0 0 1px #000,
-      inset 0 0 0 3px var(--bronze-700),
-      inset 0 0 0 5px var(--bronze-300),
-      inset 0 0 0 7px var(--bronze-600),
-      inset 0 0 0 9px var(--bronze-900),
-      inset 0 0 0 10px #000,
-      inset 0 0 90px 10px #000c;
-  }
-  /* The map's keyboard ring is drawn just inside the frame: around its own box it would lie under the moulding. */
-  .mapbox:has(:global(.map:focus-visible))::after {
-    box-shadow:
-      inset 0 0 0 1px #000,
-      inset 0 0 0 3px var(--bronze-700),
-      inset 0 0 0 5px var(--bronze-300),
-      inset 0 0 0 7px var(--bronze-600),
-      inset 0 0 0 9px var(--bronze-900),
-      inset 0 0 0 11px #000,
-      inset 0 0 0 14px var(--gold-pale),
-      inset 0 0 0 15px #000,
-      inset 0 0 90px 10px #000c;
-  }
-  /* A round stud on each corner, a small brother of the mark: bronze ring with notches, blue disc. */
-  .mapbox::before {
-    --stud: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%23cfb08a'/%3E%3Cstop offset='.5' stop-color='%2385613f'/%3E%3Cstop offset='1' stop-color='%233a2819'/%3E%3C/linearGradient%3E%3CradialGradient id='b' cx='.4' cy='.35' r='.75'%3E%3Cstop stop-color='%232798ba'/%3E%3Cstop offset='.55' stop-color='%23105171'/%3E%3Cstop offset='1' stop-color='%23062235'/%3E%3C/radialGradient%3E%3Ccircle cx='13' cy='13' r='11.5' fill='url(%23g)' stroke='%23000'/%3E%3Ccircle cx='13' cy='13' r='9.2' fill='none' stroke='%23fff2dd' stroke-opacity='.5' stroke-dasharray='.8 2.09'/%3E%3Ccircle cx='13' cy='13' r='6.5' fill='url(%23b)' stroke='%23000' stroke-width='.8'/%3E%3C/svg%3E");
-    content: '';
-    position: absolute;
-    inset: -3px;
-    z-index: 1101;
-    pointer-events: none;
-    background:
-      var(--stud) 0 0 / 26px no-repeat,
-      var(--stud) 100% 0 / 26px no-repeat,
-      var(--stud) 0 100% / 26px no-repeat,
-      var(--stud) 100% 100% / 26px no-repeat;
+    border-radius: var(--md-shape-m);
+    box-shadow: inset 0 0 0 3px var(--md-secondary);
   }
 
   /* Zone and coordinates, written on the map with no box. */
@@ -1263,9 +1203,7 @@
   footer {
     margin-top: auto;
     padding: 12px 16px;
-    box-shadow:
-      0 -1px 0 var(--bronze-600),
-      0 -2px 0 #000;
+    border-top: 1px solid var(--md-outline-variant);
   }
   footer p {
     display: flex;
@@ -1293,8 +1231,7 @@
   .elsewhere h1 {
     margin: 0;
     font: var(--t-zone);
-    color: var(--gold);
-    text-shadow: 0 1px 0 #000;
+    color: var(--md-on-surface);
   }
   .elsewhere p {
     max-width: 44ch;
@@ -1314,17 +1251,17 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    height: 28px;
+    height: 32px;
     border: 0;
-    background: linear-gradient(var(--stone-600), var(--stone-800));
-    box-shadow: inset 0 -1px 0 #000;
+    background: var(--md-surface-container);
+    border-bottom: 1px solid var(--md-outline-variant);
     font: var(--t-label);
-    color: var(--gold);
-    text-shadow: 0 1px 0 #000;
+    color: var(--md-on-surface-variant);
     cursor: pointer;
   }
   .grip:hover {
-    color: var(--gold-pale);
+    color: var(--md-on-surface);
+    background: color-mix(in srgb, var(--md-on-surface) var(--md-hover), var(--md-surface-container));
   }
   .head {
     flex: none;
@@ -1338,40 +1275,25 @@
     flex: none;
     display: grid;
     place-items: center;
-    width: 34px;
+    width: 36px;
     border: 0;
-    background: linear-gradient(var(--stone-600), var(--stone-800));
-    box-shadow:
-      inset 0 -1px 0 #000,
-      inset -1px 0 0 #000,
-      inset -2px 0 0 #ffffff14;
-    color: var(--gold);
+    background: var(--md-surface-container);
+    border-bottom: 1px solid var(--md-outline-variant);
+    color: var(--md-on-surface-variant);
     cursor: pointer;
   }
   .swap:hover {
-    color: var(--gold-pale);
+    color: var(--md-on-surface);
+    background: color-mix(in srgb, var(--md-on-surface) var(--md-hover), var(--md-surface-container));
   }
   .work:not(.map-right) :global(.swap) {
     order: -1;
-  }
-  .work.map-right :global(.swap) {
-    box-shadow:
-      inset 0 -1px 0 #000,
-      inset 1px 0 0 #000,
-      inset 2px 0 0 #ffffff14;
   }
   /* The map on the right: the panel takes the left, and closed it lies over the map's left corner. */
   .work.map-right :global(.panel.closed) {
     right: auto;
     left: 0;
-    box-shadow:
-      0 -1px 0 #000,
-      0 -3px 0 var(--bronze-600),
-      0 -4px 0 #000,
-      1px 0 0 #000,
-      3px 0 0 var(--bronze-600),
-      4px 0 0 #000,
-      0 -10px 24px #000a;
+    border-radius: 0 var(--md-shape-l) 0 0;
   }
   /* Closed, at any size: the map takes the width, and the panel is a sign over its corner. */
   .work.shut :global(.mapbox) {
@@ -1383,16 +1305,12 @@
     bottom: 0;
     z-index: 1300;
     width: 340px;
-    box-shadow:
-      0 -1px 0 #000,
-      0 -3px 0 var(--bronze-600),
-      0 -4px 0 #000,
-      -1px 0 0 #000,
-      -3px 0 0 var(--bronze-600),
-      -4px 0 0 #000,
-      0 -10px 24px #000a;
+    overflow: hidden;
+    border-radius: var(--md-shape-l) 0 0 0;
+    background: var(--md-surface-container-low);
+    box-shadow: var(--md-elevation-2);
   }
-  /* Another character shown: a band of the blue of what is on, along the top of the panel. */
+  /* Another character shown: a band in the primary container, along the top of the panel. */
   .viewing {
     flex: none;
     display: flex;
@@ -1400,10 +1318,8 @@
     gap: 10px;
     margin: 0;
     padding: 7px 12px 7px 16px;
-    background: linear-gradient(var(--disc-low), #072a40);
-    box-shadow:
-      inset 0 -1px 0 #000,
-      inset 0 1px 0 #ffffff1f;
+    background: var(--md-primary-container);
+    color: var(--md-on-primary-container);
     font: var(--t-small);
   }
   .viewing b {
@@ -1413,7 +1329,7 @@
     margin-left: auto;
     padding: 0 10px;
     height: 24px;
-    font: 400 13px/20px var(--display);
+    font: 500 12px/24px var(--font);
     white-space: nowrap;
   }
   /* Closed: the next stop, as a sign reads it, and nothing to press but the way to open. */
@@ -1435,11 +1351,7 @@
     display: flex;
     flex: 0 0 58%;
     min-height: 0;
-    box-shadow:
-      inset 0 1px 0 #000,
-      inset 0 2px 0 var(--bronze-700),
-      inset 0 3px 0 #000;
-    padding-top: 3px;
+    border-top: 1px solid var(--md-outline-variant);
   }
   .guide-home > :global(.block) {
     display: flex;
@@ -1478,11 +1390,10 @@
       z-index: 1300;
       width: auto;
       max-height: min(62dvh, 100%);
-      box-shadow:
-        0 -1px 0 #000,
-        0 -3px 0 var(--bronze-600),
-        0 -4px 0 #000,
-        0 -10px 24px #000a;
+      overflow: hidden;
+      border-radius: var(--md-shape-xl) var(--md-shape-xl) 0 0;
+      background: var(--md-surface-container-low);
+      box-shadow: var(--md-elevation-3);
     }
   }
   /* The name of the Auction House gives before the others: AH where the row runs short, then the

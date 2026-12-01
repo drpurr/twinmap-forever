@@ -1107,7 +1107,7 @@ SOFTWARE.
 ================================================================================
 Marcellus
 by Astigmatic, https://github.com/google/fonts/tree/main/ofl/marcellus
-Used in: the app, for titles and the wordmark, as the unmodified font file
+Used in: the app, for the wordmark, as the unmodified font file
 (app/src/renderer/src/fonts/Marcellus-Regular.ttf)
 ================================================================================
 
@@ -1206,37 +1206,13 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ================================================================================
-Barlow Semi Condensed
-by The Barlow Project Authors, https://github.com/jpt/barlow
-Used in: the app, for text and numbers (from the npm package
-@fontsource/barlow-semi-condensed)
+Noto Sans
+by The Noto Project Authors, https://github.com/notofonts/latin-greek-cyrillic
+Used in: the app, for all its text and numbers, Latin and Cyrillic (from the npm
+package @fontsource/noto-sans)
 ================================================================================
 
-Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
-
-This Font Software is licensed under the SIL Open Font License, Version 1.1,
-whose full text is printed above, under Marcellus.
-
-================================================================================
-Sofia Sans Semi Condensed
-by The Sofia Sans Project Authors (Lettersoup), https://github.com/lettersoup/Sofia-Sans
-Used in: the app, for Cyrillic letters in text (from the npm package
-@fontsource/sofia-sans-semi-condensed)
-================================================================================
-
-Copyright 2019 The Sofia Sans Project Authors (https://github.com/lettersoup/Sofia-Sans)
-
-This Font Software is licensed under the SIL Open Font License, Version 1.1,
-whose full text is printed above, under Marcellus.
-
-================================================================================
-Forum
-by Denis Masharov, https://github.com/google/fonts/tree/main/ofl/forum
-Used in: the app, for Cyrillic letters in titles (from the npm package
-@fontsource/forum)
-================================================================================
-
-Copyright (c) 2011, Denis Masharov <denis.masharov@gmail.com>
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1,
 whose full text is printed above, under Marcellus.

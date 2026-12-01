@@ -224,7 +224,6 @@
     padding: 20px 16px 16px;
     font: var(--t-zone);
     color: var(--gold);
-    text-shadow: 0 1px 0 #000;
   }
   section {
     padding: 12px 16px 24px;

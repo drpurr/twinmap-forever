@@ -96,7 +96,7 @@
     <div class="bar" role="progressbar" aria-label={t('app.guide.progress')} aria-valuenow={g.done} aria-valuemax={g.steps.length}><i style:width="{g.steps.length ? (100 * g.done) / g.steps.length : 0}%"></i></div>
     {#if buttons.length}
       <div class="cmds" title={waiting ? t('app.guide.sending') : undefined}>
-        {#each buttons as c (c)}<button class="btn" disabled={waiting} onclick={() => command(c)}>{t(`app.guide.${c}`)}</button>{/each}
+        {#each buttons as c (c)}<button class="btn" class:filled={c === 'next'} disabled={waiting} onclick={() => command(c)}>{t(`app.guide.${c}`)}</button>{/each}
       </div>
     {/if}
     {#if error}<p class="error" role="alert">{error}</p>{/if}
@@ -139,7 +139,6 @@
     margin-bottom: 6px;
     font: var(--t-title);
     color: var(--gold-pale);
-    text-shadow: 0 1px 0 #000;
   }
   .empty p {
     margin: 0 0 10px;
@@ -187,7 +186,6 @@
   .name {
     font: var(--t-title);
     color: var(--gold);
-    text-shadow: 0 1px 0 #000;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -280,12 +278,8 @@
     place-content: center;
     font: 600 12px/1 var(--font);
     font-variant-numeric: tabular-nums;
-    color: #f3ead9;
-    text-shadow: 0 1px 0 #000;
-    background: radial-gradient(circle at 40% 35%, var(--disc-top), var(--disc-low));
-    box-shadow:
-      0 0 0 1.5px var(--bronze-400),
-      0 0 0 2.5px #000;
+    color: var(--md-on-secondary-container);
+    background: var(--md-secondary-container);
   }
   .title {
     color: var(--text);
@@ -365,24 +359,18 @@
     color: var(--text-dim);
   }
   .step.current {
-    background: linear-gradient(90deg, #eacba41f, #eacba40a 70%, transparent);
-    box-shadow:
-      inset 3px 0 0 var(--gold),
-      inset 0 1px 0 #eacba433,
-      inset 0 -1px 0 #eacba433;
+    background: color-mix(in srgb, var(--md-primary) 12%, transparent);
+    box-shadow: inset 3px 0 0 var(--md-primary);
     padding-top: 10px;
     padding-bottom: 11px;
   }
   .step.current .n {
-    box-shadow:
-      0 0 0 2px var(--gold-pale),
-      0 0 0 3px #000,
-      0 0 10px #2798ba;
+    color: var(--md-on-primary);
+    background: var(--md-primary);
   }
   .step.current .title {
     font: var(--t-title);
     color: var(--gold);
-    text-shadow: 0 1px 0 #000;
   }
   .step.current .lines li {
     font: var(--t-body);

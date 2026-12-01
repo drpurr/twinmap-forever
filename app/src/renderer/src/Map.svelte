@@ -2619,54 +2619,40 @@
     opacity: 1;
     pointer-events: auto;
   }
-  /* Turning with the character: a ring of gold round the bezel, glowing softly. */
+  /* Turning with the character: a ring in the primary colour round the bezel. */
   .compass.turning::after {
     content: '';
     position: absolute;
     inset: 7px;
     border-radius: 50%;
-    box-shadow:
-      0 0 0 2px var(--gold),
-      0 0 14px 3px rgb(234 203 164 / 0.55);
+    box-shadow: 0 0 0 3px var(--md-primary);
     pointer-events: none;
   }
   .compass :global(canvas) {
     display: block;
   }
-  /* The view switch: a dark box with 2D and 3D in it; a red block like the buttons lies on the one in use and slides to the other. */
+  /* The view switch: an M3 segmented button, 2D and 3D; the one in use filled with the secondary container, which slides
+     to the other. */
   .view {
     position: relative;
     display: flex;
     height: 32px;
     padding: 0;
-    border: 1px solid #120b05;
-    border-radius: 4px;
+    border: 1px solid var(--md-outline);
+    border-radius: var(--md-shape-full);
+    overflow: hidden;
     cursor: pointer;
     font: var(--t-label);
-    color: var(--bronze-500);
-    text-shadow: 0 1px 0 #000;
-    background: linear-gradient(#000, var(--stone-800));
-    box-shadow:
-      inset 0 0 0 1px var(--bronze-700),
-      inset 0 2px 4px #000,
-      0 2px 4px #000d;
+    color: var(--md-on-surface);
+    background: var(--md-surface-container);
   }
   .view:hover {
-    box-shadow:
-      inset 0 0 0 1px var(--bronze-500),
-      inset 0 2px 4px #000,
-      0 2px 4px #000d;
-  }
-  .view:focus-visible {
-    outline: none;
-    box-shadow:
-      inset 0 0 0 1px var(--bronze-500),
-      0 0 0 5px #000;
+    background: color-mix(in srgb, var(--md-on-surface) var(--md-hover), var(--md-surface-container));
   }
   .view span {
     position: relative;
     z-index: 1;
-    width: 38px;
+    width: 44px;
     line-height: 30px;
     text-align: center;
     transition: color var(--quick);
@@ -2675,23 +2661,17 @@
     position: absolute;
     top: 0;
     left: 0;
-    width: 38px;
+    width: 44px;
     height: 30px;
-    border-radius: 3px;
-    transition: transform 180ms ease;
-    background: linear-gradient(var(--red-top), var(--red-mid) 55%, var(--red-low));
-    box-shadow:
-      inset 0 1px 0 #ffb09a66,
-      inset 0 0 0 1px var(--bronze-400),
-      inset 0 -6px 8px #0005,
-      0 1px 3px #000;
+    transition: transform 200ms var(--ease);
+    background: var(--md-secondary-container);
   }
   .view[aria-checked='true'] .knob {
-    transform: translateX(38px);
+    transform: translateX(44px);
   }
   .view[aria-checked='false'] .two,
   .view[aria-checked='true'] .three {
-    color: var(--gold-pale);
+    color: var(--md-on-secondary-container);
   }
 
   /* The controls sit inside the frame, over its vignette. */
@@ -3114,16 +3094,15 @@
     display: none;
   }
   /* The name of a pin under the pointer: ours, like a menu. */
+  /* M3 plain tooltip. */
   .map :global(.tip) {
-    padding: 2px 8px;
-    border: 1px solid var(--float-edge);
-    border-radius: 0;
-    background: var(--float);
-    box-shadow:
-      0 0 0 1px #000,
-      0 6px 16px #000000b3;
+    padding: 4px 8px;
+    border: 0;
+    border-radius: var(--md-shape-xs);
+    background: var(--md-inverse-surface);
+    box-shadow: none;
     font: var(--t-small);
-    color: var(--text);
+    color: var(--md-inverse-on-surface);
   }
   .map :global(.tip::before) {
     display: none;

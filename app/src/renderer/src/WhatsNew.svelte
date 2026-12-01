@@ -63,7 +63,7 @@
   {/each}
   <div class="foot">
     <!-- svelte-ignore a11y_autofocus -->
-    <button class="btn" autofocus onclick={() => dialog.close()}>{t('news.done')}</button>
+    <button class="btn filled" autofocus onclick={() => dialog.close()}>{t('news.done')}</button>
   </div>
 </dialog>
 
@@ -73,13 +73,15 @@
     width: min(560px, calc(100vw - 32px));
     max-height: calc(100vh - 32px);
     padding: 24px 24px 0;
-    border: 1px solid var(--bronze-600);
-    box-shadow: 0 0 0 1px #000, 0 12px 40px #000c;
+    border: 0;
+    border-radius: var(--md-shape-xl);
+    background: var(--md-surface-container-high);
+    box-shadow: var(--md-elevation-3);
     overflow: auto;
     color: var(--text);
   }
   dialog::backdrop {
-    background: #000a;
+    background: color-mix(in srgb, var(--md-scrim) 32%, transparent);
   }
   h1 {
     margin: 0 24px 4px 0;

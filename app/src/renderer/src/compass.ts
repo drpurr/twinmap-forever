@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 
 /**
- * The compass: a small bronze object of its own, on its own canvas, lying on the ground as the view
+ * The compass: a small object of its own, in the M3 neutral tones of the app (ui.css), on its own canvas, lying on the ground as the view
  * does at half its tilt (flat over the 2D map, turned as it is). No light on it: each part keeps its colour; a light from the north-west
  * only casts the shadows of the needle and the N on the face (ui.md).
  */
@@ -19,9 +19,9 @@ export class Compass {
     r.shadowMap.type = THREE.PCFShadowMap
     host.append(r.domElement)
     const flat = (color: number): THREE.MeshBasicMaterial => new THREE.MeshBasicMaterial({ color })
-    const bronze = flat(0xa37e4f),
-      darkBronze = flat(0x583e2a),
-      ivory = flat(0xeacba4)
+    const bronze = flat(0x8a9296), // outline
+      darkBronze = flat(0x303638), // surface container highest
+      ivory = flat(0xdee3e6) // on surface
     const add = (geo: THREE.BufferGeometry, mat: THREE.Material, y = 0, shadow = true): THREE.Mesh => {
       const m = new THREE.Mesh(geo, mat)
       m.position.y = y
@@ -46,8 +46,8 @@ export class Compass {
     )
     const p = bezel.attributes.position!,
       colors = new Float32Array(p.count * 3),
-      dark = new THREE.Color(0x583e2a),
-      pale = new THREE.Color(0xcfb08a),
+      dark = new THREE.Color(0x252b2d),
+      pale = new THREE.Color(0xc0c8cc),
       c = new THREE.Color()
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i),
@@ -61,7 +61,7 @@ export class Compass {
     }
     bezel.setAttribute('color', new THREE.BufferAttribute(colors, 3))
     add(bezel, new THREE.MeshBasicMaterial({ vertexColors: true }))
-    add(new THREE.CylinderGeometry(40.2, 40.2, 4, 96), flat(0x382e25), 1.5, false)
+    add(new THREE.CylinderGeometry(40.2, 40.2, 4, 96), flat(0x1b2023), 1.5, false)
     add(new THREE.CircleGeometry(40.2, 96).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.8 }), 3.55, false)
     // Ticks: long at north, east, south and west, short between.
     for (let i = 0; i < 8; i++) {
@@ -111,7 +111,7 @@ export class Compass {
         [-5.5, 0],
       ],
       1.6,
-      flat(0xb3261a),
+      flat(0xffb4ab), // M3 error: the north
       9.5,
     )
     raised(

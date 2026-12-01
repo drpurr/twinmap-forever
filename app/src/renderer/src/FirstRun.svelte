@@ -96,11 +96,11 @@
   <footer>
     <button class="plain" onclick={onclose}>{t('app.firstRun.skip')}</button>
     <span class="nav">
-      {#if at > 0}<button class="btn" onclick={() => go(-1)}>{t('app.firstRun.back')}</button>{/if}
+      {#if at > 0}<button class="btn text" onclick={() => go(-1)}>{t('app.firstRun.back')}</button>{/if}
       {#if last}
-        <button class="btn" disabled={page.state !== 'done'} onclick={onclose}>{t('app.firstRun.toMap')}</button>
+        <button class="btn filled" disabled={page.state !== 'done'} onclick={onclose}>{t('app.firstRun.toMap')}</button>
       {:else}
-        <button class="btn" disabled={page.state !== 'done'} onclick={() => go(1)}>{t('app.firstRun.next')}</button>
+        <button class="btn filled" disabled={page.state !== 'done'} onclick={() => go(1)}>{t('app.firstRun.next')}</button>
       {/if}
     </span>
   </footer>
@@ -172,7 +172,6 @@
     margin: 0;
     font: 400 34px/40px var(--display);
     color: var(--gold);
-    text-shadow: 0 1px 0 #000;
   }
   .intro {
     max-width: 60ch;

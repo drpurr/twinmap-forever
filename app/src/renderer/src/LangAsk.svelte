@@ -22,7 +22,7 @@
   <LangList {setup} />
   <p class="dim">{t('language.later')}</p>
   <div class="foot">
-    <button class="btn" onclick={() => ((keep = true), dialog.close())}>{t('language.done')}</button>
+    <button class="btn filled" onclick={() => ((keep = true), dialog.close())}>{t('language.done')}</button>
   </div>
 </dialog>
 
@@ -32,13 +32,15 @@
     width: min(520px, calc(100vw - 32px));
     max-height: calc(100vh - 32px);
     padding: 24px;
-    border: 1px solid var(--bronze-600);
-    box-shadow: 0 0 0 1px #000, 0 12px 40px #000c;
+    border: 0;
+    border-radius: var(--md-shape-xl);
+    background: var(--md-surface-container-high);
+    box-shadow: var(--md-elevation-3);
     overflow: auto;
     color: var(--text);
   }
   dialog::backdrop {
-    background: #000a;
+    background: color-mix(in srgb, var(--md-scrim) 32%, transparent);
   }
   h1 {
     margin: 0 24px 12px 0;

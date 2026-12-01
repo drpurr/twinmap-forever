@@ -384,8 +384,9 @@
     color: var(--text);
     text-decoration: none;
     cursor: pointer;
-    background: linear-gradient(var(--stone-600), var(--stone-800));
-    box-shadow: inset 0 1px 0 #ffffff1f, 0 0 0 1px #000, 0 0 0 2px var(--bronze-600);
+    border-radius: var(--md-shape-full);
+    background: var(--md-secondary-container);
+    color: var(--md-on-secondary-container);
   }
   .pbtn:hover {
     color: var(--gold);
@@ -608,9 +609,6 @@
     display: block;
     width: 100%;
     height: 100%;
-  }
-  .nm {
-    text-shadow: 0 1px 0 #000;
   }
   .other {
     cursor: pointer;

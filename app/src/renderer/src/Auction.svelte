@@ -366,7 +366,7 @@
             {@const [setBefore, setAfter] = around('auction.page.alertSet', 'see')}
             <div>{setBefore}<button class="link" onclick={() => ((view = 'alerts'), (from = null))}>{t('auction.page.seeAlerts')}</button>{setAfter}</div>
           {:else}
-            <div><button class="btn" disabled={!who || !alertPriceOk} onclick={() => setAlert(it, k)}>{t('auction.page.setAlert')}</button></div>
+            <div><button class="btn filled" disabled={!who || !alertPriceOk} onclick={() => setAlert(it, k)}>{t('auction.page.setAlert')}</button></div>
           {/if}
           <div class="note">{who ? t('auction.page.checked') : t('auction.page.playFirst')}</div>
         </div>
@@ -486,7 +486,7 @@
           </div>
           <p class="note">{t('auction.choose.note')}</p>
           <div class="line">
-            <button class="btn" onclick={choose}>{t('auction.choose.show')}</button>
+            <button class="btn filled" onclick={choose}>{t('auction.choose.show')}</button>
             {#if chosen}<button class="link" onclick={() => ((choosing = false), onchoose(null))}>{t('auction.choose.follow')}</button>{/if}
             {#if house}<button class="link" onclick={() => (choosing = false)}>{t('auction.choose.cancel')}</button>{/if}
           </div>
@@ -499,7 +499,7 @@
             <h2>{t('auction.wait.noPrices')}</h2>
             <p>{prices.error} {prices.error === t('auction.errors.unreachable') ? t('auction.wait.noEarlier') : ''}</p>
             <p class="note">{t('auction.wait.worksAsBefore')}</p>
-            <button class="btn" onclick={() => window.twinmap.ahAgain()}>{t('auction.wait.again')}</button>
+            <button class="btn filled" onclick={() => window.twinmap.ahAgain()}>{t('auction.wait.again')}</button>
           {:else}
             <h2>{t('auction.wait.getting')}</h2>
             <p>{t('auction.wait.of', { house: houseLine(house) })} {@render credit(house.region)}</p>
@@ -645,7 +645,7 @@
     padding: 4px 12px;
     border: 1px solid var(--bronze-600);
     border-radius: 4px;
-    background: linear-gradient(var(--stone-600), var(--stone-800));
+    background: var(--md-surface-container);
     color: var(--gold);
     font: var(--t-label);
     cursor: pointer;
@@ -765,11 +765,11 @@
     color: var(--text-off);
   }
   .cat.on {
-    color: var(--plate-ink);
-    background: linear-gradient(var(--plate-top), var(--plate-mid));
+    color: var(--md-on-secondary-container);
+    background: var(--md-secondary-container);
   }
   .cat.on small {
-    color: var(--plate-ink);
+    color: var(--md-on-secondary-container);
   }
   .main {
     overflow: auto;
@@ -932,10 +932,10 @@
     color: var(--text);
   }
   button.kind.on {
-    background: linear-gradient(var(--plate-top), var(--plate-mid));
+    background: var(--md-secondary-container);
   }
   button.kind.on span {
-    color: var(--plate-ink) !important;
+    color: var(--md-on-secondary-container) !important;
   }
   .side {
     border-left: 1px solid var(--bronze-900);
@@ -1098,8 +1098,7 @@
     container: ahpart / inline-size;
     font-variant-numeric: tabular-nums;
     background:
-      var(--grain),
-      linear-gradient(var(--stone-800), var(--stone-900));
+            var(--md-surface-container);
   }
   .ahpart .block-empty {
     display: block;

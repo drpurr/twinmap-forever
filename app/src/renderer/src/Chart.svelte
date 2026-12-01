@@ -73,7 +73,7 @@
   {#each pts as x (x.i)}
     <rect x={X(x.i) - 6} y={H - B - (x.n / most) * 34} width="12" height={(x.n / most) * 34} fill="#4e4033" />
   {/each}
-  {#each [['low', '#eacba4', 1.5], ['typ', '#7fc8ff', 2.5]] as const as [field, color, width] (field)}
+  {#each [['low', '#c4c3eb', 1.5], ['typ', '#7fc8ff', 2.5]] as const as [field, color, width] (field)}
     {#if pts.length > 1}<polyline fill="none" stroke={color} stroke-width={width} points={pts.map((x) => `${X(x.i)},${Y(x[field])}`).join(' ')} />{/if}
     {#each pts as x (x.i)}
       <circle class={field} cx={X(x.i)} cy={Y(x[field])} r={width + 1.5} fill={color} data-at={x.at} data-low={x.low} data-typ={x.typ} data-n={x.n}><title>{said(x)}</title></circle>
@@ -85,7 +85,7 @@
 </svg>
 <div class="legend">
   <span><i style="background:#7fc8ff"></i>{t('auction.chart.typical')}</span>
-  <span><i style="background:#eacba4"></i>{t('auction.chart.lowest')}</span>
+  <span><i style="background:#c4c3eb"></i>{t('auction.chart.lowest')}</span>
   <span><i style="background:#4e4033;height:8px"></i>{t('auction.chart.available')}</span>
   <span class="seg" role="group" aria-label={t('auction.chart.range')}><button aria-pressed={range === '24h'} onclick={() => (range = '24h')}>{t('auction.chart.hours')}</button><button aria-pressed={range === '7d'} onclick={() => (range = '7d')}>{t('auction.chart.days')}</button></span>
 </div>

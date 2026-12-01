@@ -172,7 +172,7 @@
   }
   .tabs button.on {
     border-color: var(--bronze-500);
-    background: linear-gradient(var(--stone-600), var(--stone-700));
+    background: var(--md-surface-container);
     color: var(--gold);
   }
   .tabs img,

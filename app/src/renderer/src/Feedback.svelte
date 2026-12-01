@@ -26,7 +26,7 @@
   <h1 id="feedback-title">{t('settings.feedback.title')}</h1>
   <p>{t('settings.feedback.intro')}</p>
   <div class="ways">
-    <button class="btn" type="button" onclick={() => open('github')}>{t('settings.feedback.github')}</button>
+    <button class="btn filled" type="button" onclick={() => open('github')}>{t('settings.feedback.github')}</button>
   </div>
   <p class="dim">{t('settings.feedback.carries')} <button class="link" onclick={() => open('privacy')}>{t('settings.feedback.privacy')}</button></p>
   <h2>{t('settings.feedback.details')}</h2>
@@ -49,18 +49,20 @@
     width: min(480px, calc(100vw - 32px));
     max-height: calc(100vh - 32px);
     padding: 24px;
-    border: 1px solid var(--bronze-600);
-    box-shadow: 0 0 0 1px #000, 0 12px 40px #000c;
+    border: 0;
+    border-radius: var(--md-shape-xl);
+    background: var(--md-surface-container-high);
+    box-shadow: var(--md-elevation-3);
     overflow: auto;
     color: var(--text);
   }
   dialog::backdrop {
-    background: #000a;
+    background: color-mix(in srgb, var(--md-scrim) 32%, transparent);
   }
   h1 {
     margin: 0 0 12px;
-    font: var(--t-title, inherit);
-    color: var(--gold);
+    font: 400 24px/32px var(--font);
+    color: var(--md-on-surface);
   }
   h2 {
     margin: 20px 0 8px;

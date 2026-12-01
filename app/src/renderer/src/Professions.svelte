@@ -164,7 +164,7 @@
   }
   .prof.on {
     border-color: var(--bronze-500);
-    background: linear-gradient(var(--stone-600), var(--stone-700));
+    background: var(--md-surface-container);
   }
   .prof.on .name {
     color: var(--gold);
@@ -195,7 +195,7 @@
   .bar i {
     position: absolute;
     inset: 0 auto 0 0;
-    background: linear-gradient(#3a7bd5, #1d3f7a);
+    background: var(--md-primary);
   }
   .bar b {
     position: relative;
@@ -204,7 +204,6 @@
     font-variant-numeric: tabular-nums;
     text-align: center;
     color: #fff;
-    text-shadow: 0 1px 0 #000;
   }
   .recipes {
     overflow-y: auto;

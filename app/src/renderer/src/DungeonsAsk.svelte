@@ -17,8 +17,8 @@
   <h1 id="dungeons-title">{t('map.corner.dungeonsOff')}</h1>
   <p>{t('map.corner.dungeonsOffText')}</p>
   <div class="foot">
-    <button class="btn" onclick={() => dialog.close()}>{t('map.corner.dungeonsLater')}</button>
-    <button class="btn" onclick={() => ((open = true), dialog.close())}>{t('map.corner.dungeonsOpen')}</button>
+    <button class="btn text" onclick={() => dialog.close()}>{t('map.corner.dungeonsLater')}</button>
+    <button class="btn filled" onclick={() => ((open = true), dialog.close())}>{t('map.corner.dungeonsOpen')}</button>
   </div>
 </dialog>
 
@@ -27,12 +27,14 @@
     position: relative;
     width: min(440px, calc(100vw - 32px));
     padding: 24px;
-    border: 1px solid var(--bronze-600);
-    box-shadow: 0 0 0 1px #000, 0 12px 40px #000c;
+    border: 0;
+    border-radius: var(--md-shape-xl);
+    background: var(--md-surface-container-high);
+    box-shadow: var(--md-elevation-3);
     color: var(--text);
   }
   dialog::backdrop {
-    background: #000a;
+    background: color-mix(in srgb, var(--md-scrim) 32%, transparent);
   }
   h1 {
     margin: 0 24px 12px 0;

@@ -398,6 +398,15 @@
   .qxp.drop {
     color: var(--xp-top);
   }
+  /* A narrow list gives its room to the names: the XP of a quest goes (it stays on the quest's own pin and popup). */
+  .places {
+    container: places / inline-size;
+  }
+  @container places (max-width: 360px) {
+    .qxp {
+      display: none;
+    }
+  }
   /* The legs of the journey follow its title as one list. A quest with no place is not for clicking. */
   .rows:has(+ .placeless) {
     padding-bottom: 0;

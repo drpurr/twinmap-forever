@@ -239,7 +239,7 @@
   .bar i {
     display: block;
     height: 100%;
-    background: linear-gradient(var(--bronze-400), var(--bronze-600));
+    background: var(--md-primary);
   }
   .list {
     flex: 1;
