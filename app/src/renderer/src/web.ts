@@ -91,12 +91,11 @@ if (!inApp) {
     newsSeen: () => Promise.resolve(),
     zoomBy: () => Promise.resolve(),
     setLan: () => Promise.resolve(),
-    setParticipate: () => Promise.resolve(),
     setPause: call('set-pause', undefined),
     drawn: () => {},
     onUpdate: () => {}, // the app updates itself on its computer, never from here
     retryTiles: call('retry-tiles', undefined),
-    sendFeedback: (...args: unknown[]) => call<string | null>('send-feedback', t('app.web.noAnswer'))(...args),
+    openLogFolder: () => Promise.resolve(), // the folder is on the app's computer, not on this device
     readLog: call('read-log', ''),
     search: call('search', []),
     walk: call('walk', null),

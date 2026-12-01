@@ -27,8 +27,6 @@ export interface Settings {
   lan?: boolean
   /** The code those devices must hold. Made once, so an address saved on a phone keeps working. */
   lanCode?: string
-  /** The participation programme (Help improve Twinmap): its data is sent only when true. Missing until the player answers, then kept as said. */
-  participate?: boolean
   /** The size of the whole window, one of ZOOMS; missing is 1. */
   zoom?: number
   /** Hardware acceleration turned off. Read as the app starts: a change counts from the next run. */
@@ -48,7 +46,7 @@ export function readSettings(file: string): Settings {
   try {
     const read: unknown = JSON.parse(readFileSync(file, 'utf8'))
     if (typeof read !== 'object' || !read) return {}
-    const { gameFolder, setupDone, onTop, lan, lanCode, participate, zoom, noGpu, lang, langAsked, seenVersion, workspaces } = read as Record<string, unknown>
+    const { gameFolder, setupDone, onTop, lan, lanCode, zoom, noGpu, lang, langAsked, seenVersion, workspaces } = read as Record<string, unknown>
     const spaces = workspacesOf(workspaces)
     return {
       ...(typeof gameFolder === 'string' ? { gameFolder } : {}),
@@ -57,7 +55,6 @@ export function readSettings(file: string): Settings {
       ...(lan === true ? { lan } : {}),
       ...(noGpu === true ? { noGpu } : {}),
       ...(langAsked === true ? { langAsked } : {}),
-      ...(typeof participate === 'boolean' ? { participate } : {}),
       ...(ZOOMS.some((z) => z === zoom) ? { zoom: zoom as number } : {}),
       ...(typeof lanCode === 'string' && /^[\w-]{8,64}$/.test(lanCode) ? { lanCode } : {}),
       ...(typeof lang === 'string' && /^([a-z]{2}[A-Z]{2}|pseudo(-[a-z]{2})?)$/.test(lang) ? { lang } : {}),
@@ -131,6 +128,5 @@ export function setupStatus(gameFolder: string | null, settings: Settings, versi
     done: settings.setupDone === true,
     version,
     onTop: settings.onTop === true,
-    participate: settings.participate ?? null,
   }
 }

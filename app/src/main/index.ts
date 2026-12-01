@@ -17,7 +17,7 @@ import { tipsFrom, type ItemSources, type Tips } from '../shared/tips'
 import { groupFrom } from '../shared/group'
 import { arrived, inboxFrom, marksNews, pinFrom, routeNewsFrom, stepFrom, takenFrom } from '../shared/send'
 import { guideAskFrom } from '../shared/guide'
-import { feedbackLink, sendFeedback } from '../shared/feedback'
+import { feedbackLink } from '../shared/feedback'
 import { pageOf, setupComplete, setupPages, type SetupStatus } from '../shared/setup'
 import { tilesLine, type TilesStatus } from '../shared/tiles-status'
 import { placeWindow, WINDOW, ZOOMS, zoomStep } from '../shared/window'
@@ -27,13 +27,10 @@ import { gameFolderFrom, gameInstallPaths, gameLocale, installedBuild } from './
 import { gameWrittenAt, mapBehind } from './keys'
 import { homeAddress, LAN_PORT, startLan, type Lan, type Served } from './lan'
 import { startLink } from './link'
-import { startBosses } from './bosses'
-import { sendLog, startGameLog, type Ask } from './gamelog'
 import { describe, fault, startHealth } from './health'
 import { startLog } from './log'
-import type { Answer, Asked, Placed, Sources } from './questie-worker'
+import type { Answer, Asked, Sources } from './questie-worker'
 import startQuestieWorker from './questie-worker?nodeWorker'
-import { sendSamples, startSamples } from './samples'
 import { langFor, langNow, offerAll, offered, planned, setLang, t } from '../shared/i18n'
 import { workspacesOf } from '../shared/workspaces'
 import { addonHearsFonts, addonsFolder, askLangOf, newsSinceOf, readSettings, setupStatus, writeSettings } from './setup'
@@ -167,17 +164,14 @@ function numbered<E>(): { add: (waiting: E) => number; take: (id: number) => E |
 function startQuests(
   gameFolder: string | null,
   tell: (status: QuestsStatus) => void,
-): { show: (section: unknown, log?: unknown, objectives?: unknown) => void; search: (typed: string) => Promise<Found[]>; sources: (item: number) => Promise<ItemSources>; placed: (asks: Ask[], maps: string | null) => Promise<boolean[]>; stop: () => void } {
+): { show: (section: unknown, log?: unknown, objectives?: unknown) => void; search: (typed: string) => Promise<Found[]>; sources: (item: number) => Promise<ItemSources>; stop: () => void } {
   const NONE: ItemSources = { sold: [], drops: [], found: [] }
-  const ALL = (asks: Ask[]): Promise<boolean[]> => Promise.resolve(asks.map(() => true))
-  if (!gameFolder) return { show: () => {}, search: () => Promise.resolve([]), sources: () => Promise.resolve(NONE), placed: ALL, stop: () => {} }
+  if (!gameFolder) return { show: () => {}, search: () => Promise.resolve([]), sources: () => Promise.resolve(NONE), stop: () => {} }
   const worker = startQuestieWorker({ workerData: { gameFolder, lang: langNow() } })
   // A search waits for the answer that carries its number.
-  const asked = numbered<(found: Found[]) => void>(), askedSources = numbered<(sources: ItemSources) => void>(), askedPlaced = numbered<{ answer: (placed: boolean[]) => void; fail: (why: Error) => void }>()
-  let dead = false
+  const asked = numbered<(found: Found[]) => void>(), askedSources = numbered<(sources: ItemSources) => void>()
   const post = (message: Asked): void => worker.postMessage(message)
-  worker.on('message', (told: QuestsStatus | Answer | Sources | Placed) => {
-    if ('placed' in told) return void askedPlaced.take(told.id)?.answer(told.placed)
+  worker.on('message', (told: QuestsStatus | Answer | Sources) => {
     if ('sources' in told) return void askedSources.take(told.id)?.(told.sources)
     if (!('found' in told)) return tell(told)
     asked.take(told.id)?.(told.found)
@@ -186,9 +180,6 @@ function startQuests(
   const gone = (): void => {
     for (const answer of asked.drain()) answer([])
     for (const answer of askedSources.drain()) answer(NONE)
-    // What QuestieDB has cannot be told: the sessions wait in the game's file for the app to open again.
-    dead = true
-    for (const { fail } of askedPlaced.drain()) fail(new Error('QuestieDB could not be read'))
   }
   worker.on('error', (e) => {
     fault(`quests: worker stopped: ${describe(e)}`)
@@ -207,11 +198,6 @@ function startQuests(
     },
     search: (typed) => new Promise((answer) => post({ search: typed, id: asked.add(answer) })),
     sources: (item) => new Promise((answer) => post({ sources: item, id: askedSources.add(answer) })),
-    placed: (asks, maps) =>
-      new Promise((answer, fail) => {
-        if (dead) return fail(new Error('QuestieDB could not be read'))
-        post({ placed: asks, id: askedPlaced.add({ answer, fail }), maps })
-      }),
     stop: () => {
       void worker.terminate()
       gone()
@@ -249,7 +235,7 @@ function startWalks(gameFolder: string | null): { find: (ask: WalkAsk) => Promis
 
 // The app's record of what happened to it, for the player to copy into a report.
 const record = startLog(join(app.getPath('userData'), 'twinmap.log'))
-// What falls over in the main process goes in the record, and in the reports of the app's health (health.ts).
+// What falls over in the main process goes in the record (health.ts).
 process.on('uncaughtExceptionMonitor', (e, origin) => fault(`${origin}: ${describe(e)}`))
 process.on('unhandledRejection', (why) => fault(`unhandled rejection: ${describe(why)}`))
 // Every send to the game goes in the record: its number, the parts it changes by kind (the name of
@@ -397,25 +383,12 @@ function createWindow(): void {
   setLang(langFor(settings.lang, gameLang()))
   // Asked once, as the app starts, for a player who had Twinmap before it spoke the game's language (LangAsk.svelte).
   let askLang = askLangOf(settings, gameLang(), offered)
-  // The participation programme: with the choice on, the samples of a run in a dungeon are sent when the
-  // character leaves it. With it off nothing is kept and nothing is sent. TWINMAP_SAMPLES, for trials, names another address.
-  const participates = (): boolean => settings.participate === true
-  const samples = startSamples(participates)
-  const bosses = startBosses(participates, app.getVersion()) // where the bosses die, sent at the same moment (bosses.ts)
   const link = startLink(
     () => {
       const made = tiles.status()
       return made.state === 'ready' ? made.folder : null
     },
-    (report, seen, own, now) => {
-      const run = samples.take(report, seen, own, now), killed = bosses.take(report, now)
-      if (!(run || killed) || !gameFolder) return
-      const build = installedBuild(gameFolder)?.version, locale = gameLocale(gameFolder)
-      if (!build || !locale) return record.say('samples: not sent, the build or the language of the game is not known')
-      const said = { app: app.getVersion(), build, locale }
-      if (run) void sendSamples(run, said, participates, process.env.TWINMAP_SAMPLES).then((sent) => record.say(`samples: ${sent} of ${run.samples.length} sent`))
-      if (killed) void sendLog([killed], said, participates, process.env.TWINMAP_SAMPLES?.replace(/sample$/, 'log')).then((sent) => record.say(`bosses: ${sent.length ? 'sent' : 'not sent'}`))
-    },
+    () => {},
     // The addon draws again while paused (a /reload, a login): asked once more, but not before it had time to read the last ask.
     () => {
       if (paused && Date.now() - pauseToldAt > PAUSE_AGAIN) tellPause()
@@ -444,35 +417,7 @@ function createWindow(): void {
     lan?.tell('quests', questsNow)
   }
   let quests = startQuests(gameFolder, tellQuests)
-  // The addon's log of the participation programme, read from the settings the game saves (gamelog.ts).
-  const gameLog = startGameLog(
-    () => gameFolder,
-    join(app.getPath('userData'), 'log-sent.json'),
-    () => {
-      const build = gameFolder && installedBuild(gameFolder)?.version, locale = gameFolder && gameLocale(gameFolder)
-      return build && locale ? { app: app.getVersion(), build, locale } : null
-    },
-    participates,
-    record.say,
-    process.env.TWINMAP_SAMPLES?.replace(/sample$/, 'log'),
-    // What QuestieDB has with a place is not sent; an NPC talked to, unless QuestieDB has it elsewhere.
-    (asks) => {
-      const made = tiles.status()
-      return quests.placed(asks, made.state === 'ready' ? join(made.folder, MAPS_FILE) : null)
-    },
-  )
-  // The app's health, for the same programme: its errors and the times of its looks at the minimap (health.ts).
-  const health = startHealth(
-    participates,
-    () => {
-      const build = gameFolder && installedBuild(gameFolder)?.version, locale = gameFolder && gameLocale(gameFolder)
-      return build && locale ? { app: app.getVersion(), build, locale } : null
-    },
-    (): [string, string][] => [...(gameFolder ? [[gameFolder, '<game>'] as [string, string]] : []), [app.getPath('userData'), '<data>'], [app.getAppPath(), '<app>'], [app.getPath('temp'), '<temp>'], [app.getPath('home'), '<home>']],
-    () => [userInfo().username, hostname(), ...Object.keys(sheets).flatMap((key) => key.split(' '))],
-    record.say,
-    process.env.TWINMAP_SAMPLES?.replace(/sample$/, 'errors'),
-  )
+  startHealth(record.say)
   let walks = startWalks(gameFolder)
   // Another game folder, picked or found after the start: what reads the game's files starts again on it.
   // When the game last wrote its build or its keys, as what reads its files last started on them (keys.ts).
@@ -638,8 +583,8 @@ function createWindow(): void {
   // The latest lines of the app's record, for the player to copy.
   asks('read-log', (): string => record.read())
   asks('lang', (): string => langNow())
-  // What the player wrote in the Feedback window, sent when they press Send. TWINMAP_API, for trials, names another address.
-  asks('send-feedback', (sent: unknown): Promise<string | null> => sendFeedback(sent, record.read, process.env.TWINMAP_API))
+  // The folder of the app's record, for the player to attach the whole file to an issue.
+  ipcMain.handle('open-log-folder', () => shell.showItemInFolder(join(app.getPath('userData'), 'twinmap.log')))
   // A conversion that failed is started again, from where it stopped: the cause may be gone (a full disk, a folder in use).
   asks('retry-tiles', () => {
     if (tiles.status().state !== 'failed') return
@@ -685,18 +630,6 @@ function createWindow(): void {
     writeSettings(settingsFile, settings)
     turnLan(settings.lan)
     setup = lookSetup()
-  })
-  ipcMain.handle('set-participate', (_event, on: unknown) => {
-    settings.participate = on === true
-    writeSettings(settingsFile, settings)
-    setup = lookSetup()
-    // The addon keeps its log only after a yes, and lets go of it at a no: told at once, and again at every start (readyChannel).
-    if (!gameFolder || !channel) return
-    try {
-      send(addonsFolder(gameFolder), { log: participates() }, addonHearsFonts(gameFolder))
-    } catch {
-      // the way to the game is not there: it is told at the next start
-    }
   })
   let setup = lookSetup()
   // The way back to the game: once the addon is there, the bank of font names and the slots go next
@@ -912,7 +845,7 @@ function createWindow(): void {
     }
     channel = installChannel(addons, !fonts)
       // The pause is taken back too: one asked by a run of the app that closed while paused is not to stay.
-      .then(() => void send(addons, { sync: Date.now(), latest: app.getVersion(), sheet: held(), log: participates(), ...(fonts ? { pause: paused ? Date.now() : false } : {}) }, addonHearsFonts(gameFolder!)))
+      .then(() => void send(addons, { sync: Date.now(), latest: app.getVersion(), sheet: held(), log: false, ...(fonts ? { pause: paused ? Date.now() : false } : {}) }, addonHearsFonts(gameFolder!)))
       .then(() => (marksTimer ??= setTimeout(sendMarks, MARKS_WAIT)))
       .catch(() => {})
   }
@@ -1135,7 +1068,7 @@ function createWindow(): void {
     sentKey = ''
   })
   // What main reads of the sections, each when it is another object (game.ts keeps a section sent again the same).
-  let inboxSeen: unknown, heardLast = '', killsSeen: unknown, sheetSeen: unknown, questsSeen: unknown[] = []
+  let inboxSeen: unknown, heardLast = '', sheetSeen: unknown, questsSeen: unknown[] = []
   const show = setInterval(() => {
     const snapshot = link.snapshot(), sections = snapshot.state.sections, now = Date.now()
     // What the addon says it has of the sends: the font is written again when it needs something else.
@@ -1155,7 +1088,6 @@ function createWindow(): void {
       questsSeen = [quests, sections.questie, sections.quests, sections.objectives]
       quests.show(sections.questie, sections.quests, sections.objectives)
     }
-    if (sections.kills !== killsSeen) bosses.kills((killsSeen = sections.kills), now)
     if (sections.sheet !== sheetSeen) takeSheet((sheetSeen = sections.sheet))
     lookPortrait(snapshot.state, now)
     if (lan !== lanSeen) {
@@ -1285,15 +1217,13 @@ function createWindow(): void {
     ipcMain.removeHandler('restart')
     ipcMain.removeHandler('zoom-by')
     ipcMain.removeHandler('set-lan')
-    ipcMain.removeHandler('set-participate')
+    ipcMain.removeHandler('open-log-folder')
     ipcMain.removeHandler('save-portrait')
     for (const name of Object.keys(calls)) ipcMain.removeHandler(name)
     lan?.stop()
     if (marksTimer) clearTimeout(marksTimer)
     link.stop()
     stopCapture()
-    gameLog.stop()
-    health.stop()
     tiles.stop()
     quests.stop()
     walks.stop()

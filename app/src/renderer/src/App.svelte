@@ -22,7 +22,6 @@
   import Search from './Search.svelte'
   import type { SetupStatus } from '../../shared/setup'
   import Feedback from './Feedback.svelte'
-  import Participate from './Participate.svelte'
   import LangAsk from './LangAsk.svelte'
   import WhatsNew from './WhatsNew.svelte'
   import { newsFor, type Go } from '../../shared/news'
@@ -121,7 +120,6 @@
   let onSettings = $state(keptView === 'settings')
   // Feedback is a small window over whatever is on show.
   let onFeedback = $state(false)
-  let answered = $state(false) // Help improve Twinmap was answered in this run: the setup may tell it a moment later
   let langClosed = $state(false) // the same for the language asked after the update
   let newsClosed = $state(false) // the same for What's new
   let newsAll = $state(false) // What's new opened from Settings, with every version
@@ -488,13 +486,11 @@
 {#if newsAll && setup}
   <WhatsNew releases={newsFor(langNow(), 'all', setup.version)} all onclose={() => (newsAll = false)} ongo={go} />
 {/if}
-<!-- The language after the update, then What's new, then Help improve Twinmap: each asked once, on this computer only, after the first run and never over another window. -->
+<!-- The language after the update, then What's new: each asked once, on this computer only, after the first run and never over another window. -->
 {#if inApp && setup?.askLang && !langClosed && onSetup === false && !onFeedback}
   <LangAsk {setup} onclose={() => (langClosed = true)} />
 {:else if inApp && news.length && !newsClosed && onSetup === false && !onFeedback}
   <WhatsNew releases={news} since={setup?.newsSince || undefined} onclose={() => (newsClosed = true)} ongo={go} />
-{:else if inApp && setup && setup.participate === null && !answered && onSetup === false && !onFeedback}
-  <Participate onclose={() => (answered = true)} />
 {/if}
 {#if onSetup && setup}
   <div class="whole" out:fade={gone}>

@@ -7,9 +7,9 @@ import { around, clock, day, langFor, LANGS, langTag, num, offered, planned, pse
 afterEach(() => setLang('enUS'))
 
 test('a key gives its English, its names filled in', () => {
-  expect(t('participate.title')).toBe('Help improve Twinmap')
+  expect(t('language.title')).toBe('Choose your language')
   expect(t('common.close')).toBe('Close')
-  expect(around('participate.later', 'none')).toEqual(['You can change your mind at any time in Settings.', ''])
+  expect(around('language.later', 'none')).toEqual(['You can change it at any time in Settings.', ''])
 })
 
 test('the language: the one chosen, else the game\'s, else English; the pseudo-language only when chosen', () => {
@@ -105,7 +105,7 @@ test('English writes numbers, hours and days as the app always has', () => {
 test('the pseudo-language marks every text, keeps its names, and is 40% longer', () => {
   expect(pseudo('Go to {zone}')).toBe('[Ĝö ţö {zone}·····]')
   setLang(PSEUDO)
-  expect(t('participate.title')).toMatch(/^\[Ĥéĺþ .*·+\]$/)
+  expect(t('language.title')).toMatch(/^\[Çĥööšé .*·+\]$/)
 })
 
 test('the pseudo-languages of the other scripts: no Latin letter left, names kept, the page told its language', () => {
@@ -120,7 +120,7 @@ test('the pseudo-languages of the other scripts: no Latin letter left, names kep
   for (const [code, tag] of [['pseudo-ru', 'ru-RU'], ['pseudo-ko', 'ko-KR'], ['pseudo-zh', 'zh-CN']] as const) {
     expect(setLang(code)).toBe(code)
     expect(langTag()).toBe(tag)
-    expect(t('participate.title').replace(/\{\w+\}/g, '')).not.toMatch(/[a-zA-Z]/)
+    expect(t('language.title').replace(/\{\w+\}/g, '')).not.toMatch(/[a-zA-Z]/)
   }
   expect(langFor(undefined, 'pseudo-ru')).toBe('enUS')
 })
@@ -219,8 +219,8 @@ test('no English written by hand in the scripts that speak to the player', () =>
 
 // Every key named in the code is one of English: the types say it, this says it of keys built at run time.
 test('the keys are typed', () => {
-  const key: Key = 'participate.title'
-  expect(t(key)).toBe(en.participate.title)
+  const key: Key = 'language.title'
+  expect(t(key)).toBe(en.language.title)
 })
 
 test('every language planned is listed, in its own words, and every one of them is out (M17-F15)', () => {

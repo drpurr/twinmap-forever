@@ -5,7 +5,7 @@
 import type { Workspaces } from '../shared/workspaces'
 import { contextBridge, ipcRenderer } from 'electron'
 import type { Alert, History, PricesTold } from '../shared/ah'
-import type { FeedbackSent, FeedbackWay } from '../shared/feedback'
+import type { FeedbackWay } from '../shared/feedback'
 import type { Kept, KeptKey } from '../shared/kept'
 import type { PortraitsTold } from '../shared/portrait'
 import type { Sheets } from '../shared/sheet'
@@ -89,8 +89,8 @@ contextBridge.exposeInMainWorld('twinmap', {
   openCurseForge: (addon?: Optional): Promise<void> => ipcRenderer.invoke('open-curseforge', addon),
   // Opens the player's feedback where they chose to write it, with the details the app adds.
   openFeedback: (way: FeedbackWay, details: string): Promise<void> => ipcRenderer.invoke('open-feedback', way, details),
-  // Sends what the player wrote in the Feedback window. Gives back what went wrong, or null.
-  sendFeedback: (sent: FeedbackSent): Promise<string | null> => ipcRenderer.invoke('send-feedback', sent),
+  // Shows the app's record file in the system's file manager.
+  openLogFolder: (): Promise<void> => ipcRenderer.invoke('open-log-folder'),
   // The latest lines of the app's record of what happened to it.
   readLog: (): Promise<string> => ipcRenderer.invoke('read-log'),
   // Builds the map again after a failure.
@@ -113,7 +113,6 @@ contextBridge.exposeInMainWorld('twinmap', {
   zoomBy: (by: 1 | -1): Promise<void> => ipcRenderer.invoke('zoom-by', by),
   // Shows the map to the other devices of the home network, or stops showing it.
   setLan: (on: boolean): Promise<void> => ipcRenderer.invoke('set-lan', on),
-  setParticipate: (on: boolean): Promise<void> => ipcRenderer.invoke('set-participate', on),
   // The Pause button: stops reading the game and asks the addon to stop drawing its strip, until Resume.
   setPause: (on: boolean): Promise<void> => ipcRenderer.invoke('set-pause', on),
   // NPCs, quests and items whose name answers what was typed.

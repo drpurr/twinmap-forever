@@ -24,15 +24,6 @@ export default {
     goTo: '{name} öffnen',
   },
 
-  participate: {
-    title: 'Helft, Twinmap zu verbessern',
-    what: 'Twinmap kann aus dem lernen, was Ihr im Spiel seht. Wenn Ihr teilt, schickt es, was ihm hilft, Euch in Dungeons besser zu finden und zu ergänzen, was der Karte fehlt: die Minikarte in Dungeons, wo Bosse und seltene Gegner sterben, die Eingänge der Dungeons, was Lehrer beibringen, die Kreaturen, Objekte und Quests, die Questie nicht kennt, und die Fehler von Twinmap selbst.',
-    anonymous: 'Nichts davon verrät, wer Ihr seid: kein Name, kein Charakter, kein Account.',
-    later: 'Ihr könnt es Euch jederzeit in den Optionen anders überlegen.',
-    full: 'Alles, was gesendet wird',
-    yes: 'Ja, teilen',
-    no: 'Nein, danke',
-  },
   language: {
     step: 'Sprache',
     title: 'Wählt Eure Sprache',

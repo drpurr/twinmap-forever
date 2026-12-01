@@ -24,15 +24,6 @@ export default {
     goTo: 'Abrir {name}',
   },
 
-  participate: {
-    title: 'Ayuda a mejorar Twinmap',
-    what: 'Twinmap puede aprender de lo que ves en el juego. Si compartes, envía lo que le sirve para ubicarte mejor dentro de los calabozos y completar lo que le falta al mapa: el minimapa dentro de los calabozos, dónde mueren los jefes y las criaturas raras, las puertas de los calabozos, lo que enseñan los instructores, las criaturas, objetos y misiones que Questie no conoce, y los errores de Twinmap.',
-    anonymous: 'Nada de esto dice quién eres: ni nombre, ni personaje, ni cuenta.',
-    later: 'Puedes cambiar de opinión cuando quieras en Opciones.',
-    full: 'Todo lo que se envía',
-    yes: 'Sí, compartir',
-    no: 'No, gracias',
-  },
   language: {
     step: 'Idioma',
     title: 'Elige tu idioma',

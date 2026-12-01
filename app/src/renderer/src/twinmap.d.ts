@@ -34,7 +34,7 @@ declare global {
       chooseGameFolder: () => Promise<string | null>
       openCurseForge: (addon?: import('../../shared/setup').Optional) => Promise<void>
       openFeedback: (way: import('../../shared/feedback').FeedbackWay, details: string) => Promise<void>
-      sendFeedback: (sent: import('../../shared/feedback').FeedbackSent) => Promise<string | null>
+      openLogFolder: () => Promise<void>
       readLog: () => Promise<string>
       retryTiles: () => Promise<void>
       drawn: () => void
@@ -49,7 +49,6 @@ declare global {
       newsSeen: () => Promise<void>
       zoomBy: (by: 1 | -1) => Promise<void>
       setLan: (on: boolean) => Promise<void>
-      setParticipate: (on: boolean) => Promise<void>
       setPause: (on: boolean) => Promise<void>
       search: (typed: string) => Promise<Found[]>
       walk: (ask: import('../../shared/walk').WalkAsk) => Promise<import('../../shared/walk').WalkPath>

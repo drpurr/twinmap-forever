@@ -26,8 +26,6 @@ export interface SetupStatus {
   version: string
   /** The player asked for the window to stay over the others. */
   onTop: boolean
-  /** The player's answer to Help improve Twinmap (the participation programme): null while never asked. */
-  participate: boolean | null
   /** The size of the whole app window the player picked, 1 being as made. A phone's browser has its own. */
   zoom?: number
   /** Hardware acceleration: as the player chose it, and as this run of the app has it (the choice counts from the next start). */

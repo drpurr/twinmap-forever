@@ -8,7 +8,6 @@ export default {
     appearance: 'Darstellung',
     graphics: 'Grafik',
     game: 'Spiel und Addons',
-    privacy: 'Datenschutz',
     about: 'Über Twinmap',
   },
 
@@ -112,12 +111,6 @@ export default {
     homeOnly: 'Nur für Geräte in Eurem Heimnetz. Windows bittet eventuell einmal um Erlaubnis.',
   },
 
-  participate: {
-    share: 'Anonyme Daten über die Welt von Forever teilen',
-    // Worded as participate.what in de/index.ts. Account as the game says it (GS MANAGE_ACCOUNT "Mein Account").
-    what: 'Aus, solange Ihr es nicht einschaltet. Twinmap sendet, was ihm hilft, Euch in Dungeons besser zu finden und zu ergänzen, was der Karte fehlt: die Minikarte in Dungeons, wo Bosse und seltene Gegner sterben, die Eingänge der Dungeons, was Lehrer beibringen, die Kreaturen, Objekte und Quests, die Questie nicht kennt, und die Fehler von Twinmap selbst. Nie einen Namen, einen Charakter, einen Account, den Chat oder den Rest Eures Bildschirms. Schaltet Ihr es aus, wird nichts mehr gesendet.',
-  },
-
   found: {
     inFolder: 'Darin gefunden',
     addon: 'Twinmap-Forever-Addon',
@@ -182,35 +175,18 @@ export default {
   feedback: {
     title: 'Feedback',
     // A GitHub issue is "Issue", as German developers call it.
-    intro: 'Einen Fehler gefunden oder eine Idee? Sagt es uns. Schreibt hier und klickt auf Senden, eröffnet ein Issue auf GitHub oder schreibt eine E-Mail. Ihr seht jedes Wort, bevor es gesendet wird.',
-    placeholder: 'Was passiert ist oder was Ihr Euch wünscht',
-    message: 'Eure Nachricht',
-    email: 'Eure E-Mail, falls Ihr eine Antwort möchtet',
-    withLog: 'Protokoll anhängen',
-    send: 'Senden',
-    sending: 'Wird gesendet',
+    intro: 'Einen Fehler gefunden oder eine Idee? Eröffnet ein Issue auf GitHub. Es öffnet sich mit den Details unten, und Ihr seht jedes Wort, bevor Ihr es veröffentlicht.',
     github: 'Issue auf GitHub eröffnen',
-    letter: 'E-Mail schreiben',
-    sent: 'Gesendet. Vielen Dank.',
-    carries: 'Mit Senden geht Eure Nachricht an den Entwickler von Twinmap: der Text, den Ihr geschrieben habt, die hier gezeigten Details sowie Eure E-Mail und das Protokoll nur, wenn Ihr sie hinzufügt. Nichts wird gesendet, bevor Ihr auf Senden klickt.',
+    carries: 'Twinmap sendet von selbst nichts: Das Issue enthält nur, was Ihr schreibt, und die hier gezeigten Details.',
     privacy: 'Datenschutz',
-    // The address goes after a colon, not after "an".
-    noGithub: 'Kein GitHub-Account? Schreibt uns auf Englisch oder Italienisch: {email}',
-    details: 'Was Twinmap Eurer Nachricht hinzufügt',
-    logCopy: 'Bei einem Fehler hilft das Protokoll: Darin hält Twinmap fest, was mit ihm passiert ist (Start, Spiel gefunden, Karte, Verbindung). Hängt es an Eure Nachricht an, oder kopiert es und fügt es in ein Issue oder eine E-Mail ein.',
-    log: 'Bei einem Fehler hilft das Protokoll: Darin hält Twinmap fest, was mit ihm passiert ist (Start, Spiel gefunden, Karte, Verbindung). Hängt es an Eure Nachricht an.',
+    details: 'Was Twinmap Eurem Issue hinzufügt',
+    logCopy: 'Bei einem Fehler hilft das Protokoll: Darin hält Twinmap fest, was mit ihm passiert ist (Start, Spiel gefunden, Karte, Verbindung). Kopiert es und fügt es in das Issue ein, oder hängt die Datei aus ihrem Ordner an.',
+    log: 'Bei einem Fehler hilft das Protokoll: Darin hält Twinmap fest, was mit ihm passiert ist (Start, Spiel gefunden, Karte, Verbindung). Kopiert es in der App auf Eurem Computer.',
     copyDetails: 'Details kopieren',
     copyLog: 'Protokoll kopieren',
+    openLogFolder: 'Protokollordner öffnen',
     copied: 'Kopiert',
     close: 'Schließen',
     letterTop: 'Was passiert ist oder was Ihr Euch wünscht:',
-    fails: {
-      empty: 'Schreibt zuerst Eure Nachricht.',
-      tooLong: 'Eure Nachricht ist zu lang: höchstens {most} Zeichen.',
-      tooMany: 'Zu viele Nachrichten in kurzer Zeit. Wartet eine Minute und sendet erneut.',
-      badEmail: 'Die E-Mail-Adresse scheint nicht zu stimmen.',
-      notDelivered: 'Die Nachricht konnte nicht zugestellt werden. Versucht es später erneut oder nutzt GitHub oder E-Mail.',
-      noAnswer: 'Keine Antwort vom Server. Prüft Eure Verbindung und sendet erneut.',
-    },
   },
 }

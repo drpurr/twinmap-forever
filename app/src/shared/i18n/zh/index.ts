@@ -25,16 +25,6 @@ export default {
     goTo: '打开{name}',
   },
 
-  participate: {
-    title: '帮助改进Twinmap',
-    what: 'Twinmap可以从你在游戏中看到的内容中学习。如果你选择分享，它会发送有助于在地下城中更准确地找到你、并补全地图所缺内容的数据：地下城内的微缩地图、首领和稀有怪物死亡的位置、地下城的入口、训练师教授的内容、Questie没有收录的生物、物体和任务，以及Twinmap自身的错误。',
-    anonymous: '这些数据都不会透露你是谁：没有名字，没有角色，没有账号。',
-    later: '你可以随时在设置中改变主意。',
-    full: '发送内容的完整列表',
-    // Two buttons of four characters each, the same size.
-    yes: '是，分享',
-    no: '不，谢谢',
-  },
   language: {
     step: '语言',
     title: '选择你的语言',

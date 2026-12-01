@@ -56,7 +56,6 @@ vi.mock('./walk-worker?nodeWorker', () => ({ default: worker('walks') }))
 vi.mock('./capture', () => ({ loadCapture: () => Promise.resolve(), findGameWindow: () => null, programOf: () => null, captureAllowed: () => true, requestCapture: () => {}, onCaptureProblem: () => {}, stopCapture: () => {} }))
 vi.mock('./hdr', () => ({ readHdr: () => Promise.resolve(null) }))
 vi.mock('./update', () => ({ updateFirst: (open: () => void) => open(), updatesItself: () => false }))
-vi.mock('./gamelog', () => ({ startGameLog: () => loose({}), sendLog: () => Promise.resolve([]) }))
 vi.mock('./prices', () => ({ startPrices: () => loose({ told: () => ({}) }) }))
 vi.mock('./alerts', () => ({ startAlerts: () => loose({ all: () => [] }) }))
 vi.mock('./link', () => ({

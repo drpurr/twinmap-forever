@@ -42,19 +42,6 @@ export default {
     goTo: 'Open {name}',
   },
 
-  // The window that asks once, after the first run, to join the participation programme (Participate.svelte).
-  participate: {
-    title: 'Help improve Twinmap',
-    what: "Twinmap can learn from what you see in the game. If you share, it sends what helps it find you better inside dungeons and fill in what the map lacks: the minimap inside dungeons, where bosses and rares die, the doors of dungeons, what trainers teach, the creatures, objects and quests that Questie does not know, and Twinmap's own errors.",
-    anonymous: 'None of it says who you are: no name, no character, no account.',
-    // Followed on the same line by the link participate.full.
-    later: 'You can change your mind at any time in Settings.',
-    // A link that opens the full list of what is sent.
-    full: 'What is sent, in full',
-    // The two buttons, side by side, the same size: short.
-    yes: 'Yes, share',
-    no: 'No thanks',
-  },
   // The choice of the language: the first page of the first run (FirstRun.svelte), the window asked once after the
   // update to a version that speaks it (LangAsk.svelte), and its group in Settings. Each language is listed in its own
   // words (shared/i18n, PLANNED), never translated.

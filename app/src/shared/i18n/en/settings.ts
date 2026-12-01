@@ -15,8 +15,6 @@ export default {
     graphics: 'Graphics',
     // The game folder and what Twinmap found of the game and its addons.
     game: 'Game and addons',
-    // Help improve Twinmap.
-    privacy: 'Privacy',
     // The version, What's new, Feedback, the first steps and the licences.
     about: 'About Twinmap',
   },
@@ -161,13 +159,6 @@ export default {
     homeOnly: 'For devices on your home network only. Windows may ask once to allow it.',
   },
 
-  // The group of the participation programme: its title is participate.title.
-  participate: {
-    share: 'Share anonymous data about the world of Forever',
-    // Under the switch, followed on the same line by the link participate.full.
-    what: "Off unless you turn it on. Twinmap sends what helps it find you better inside dungeons and fill in what the map lacks: the minimap inside dungeons, where bosses and rares die, the doors of dungeons, what trainers teach, the creatures, objects and quests that Questie does not know, and Twinmap's own errors. Never a name, a character, an account, the chat, or the rest of your screen. Turn it off and nothing more is sent.",
-  },
-
   // In Game and addons, under the game folder: each line a name on the left and, on the right, what was found or a button.
   found: {
     // Over the list: what was found in the game folder, the row above.
@@ -250,50 +241,26 @@ export default {
   // The Feedback window (Feedback.svelte), opened from Settings and the menu.
   feedback: {
     title: 'Feedback',
-    intro: 'Found a bug, or have an idea? Tell us. Write here and press Send, or open an issue on GitHub, or write an email. You see every word before it leaves.',
-    // Inside the empty box where the player writes.
-    placeholder: 'What happened, or what you would like',
-    // Read aloud only: the box where the player writes.
-    message: 'Your message',
-    // Inside the empty box of the email, and read aloud.
-    email: 'Your email, if you want an answer',
-    // A choice with a tick.
-    withLog: 'Add the log',
-    // The buttons, side by side: short. sending shows on send while the message goes.
-    send: 'Send',
-    sending: 'Sending',
+    intro: 'Found a bug, or have an idea? Open an issue on GitHub. It opens with the details below already in it, and you see every word before you post it.',
     github: 'Open an issue on GitHub',
-    letter: 'Write an email',
-    // Under the buttons, once the message is delivered.
-    sent: 'Sent. Thank you.',
     // Followed on the same line by the link privacy.
-    carries: 'Send delivers your message to the Twinmap developer: the text you wrote, the details shown here, and your email and the log only if you add them. Nothing is sent until you press Send.',
+    carries: 'Twinmap sends nothing by itself: the issue holds only what you write and the details shown here.',
     // A link to the privacy page: short.
     privacy: 'Privacy',
-    // {email} is the developer's address. The developer reads English and Italian only.
-    noGithub: 'No GitHub account? Write to {email}, in English or in Italian.',
     // Above the details the app adds, shown as they are (they stay in English).
-    details: 'What Twinmap adds to your message',
+    details: 'What Twinmap adds to your issue',
     // Under the details, when the window can copy (in the app).
-    logCopy: "For a bug, the log helps: it is Twinmap's own record of what happened to it (started, game found, map, link). Add it to what you send, or copy it and paste it into an issue or an email.",
+    logCopy: "For a bug, the log helps: it is Twinmap's own record of what happened to it (started, game found, map, link). Copy it and paste it into the issue, or attach the file from its folder.",
     // The same, where the window cannot copy (a phone).
-    log: "For a bug, the log helps: it is Twinmap's own record of what happened to it (started, game found, map, link). Add it to what you send.",
+    log: "For a bug, the log helps: it is Twinmap's own record of what happened to it (started, game found, map, link). Copy it in the app, on your computer.",
     // Buttons at the bottom, side by side: short. copied replaces the one pressed.
     copyDetails: 'Copy details',
     copyLog: 'Copy log',
+    // In the app only: shows the log file in the computer's file manager.
+    openLogFolder: 'Open log folder',
     copied: 'Copied',
     close: 'Close',
     // At the top of a new GitHub issue or email, above the room for the player's words.
     letterTop: 'What happened, or what you would like:',
-    // Under the buttons, in red, when Send fails.
-    fails: {
-      empty: 'Write your message first.',
-      // {most} is the most characters a message may have, written without separators (5000).
-      tooLong: 'Your message is too long: {most} characters at most.',
-      tooMany: 'Too many messages in a short time. Wait a minute and send again.',
-      badEmail: 'The email address does not look right.',
-      notDelivered: 'The message could not be delivered. Try again later, or use GitHub or email.',
-      noAnswer: 'No answer from the server. Check your connection and send again.',
-    },
   },
 }

@@ -8,7 +8,6 @@ export default {
     appearance: 'Apparence',
     graphics: 'Graphismes',
     game: 'Jeu et addons',
-    privacy: 'Confidentialité',
     about: 'À propos de Twinmap',
   },
 
@@ -108,12 +107,6 @@ export default {
     homeOnly: 'Uniquement pour les appareils de votre réseau domestique. Windows peut demander une fois de l’autoriser.',
   },
 
-  participate: {
-    share: 'Partager des données anonymes sur le monde de Forever',
-    // "the doors of dungeons" are the entrances on the map: "entrées", as French players name them. Chat is "Discussion", as in the game.
-    what: 'Désactivé tant que vous ne l’activez pas. Twinmap envoie ce qui l’aide à mieux vous situer dans les donjons et à compléter ce qui manque à la carte : la minicarte dans les donjons, l’endroit où meurent les boss et les rares, les entrées des donjons, ce qu’enseignent les maîtres, les créatures, objets et quêtes que Questie ne connaît pas, et ses propres erreurs. Jamais un nom, un personnage, un compte, la discussion ou le reste de votre écran. Désactivez-le et plus rien n’est envoyé.',
-  },
-
   found: {
     inFolder: 'Trouvé dans ce dossier',
     addon: 'Addon Twinmap Forever',
@@ -177,35 +170,18 @@ export default {
     // "Avis", as the button that opens it (fr/app.ts, top.feedback).
     title: 'Avis',
     // A GitHub issue is "ticket", the common French word for it.
-    intro: 'Vous avez trouvé un bug ou vous avez une idée ? Dites-le-nous. Écrivez ici et cliquez sur Envoyer, ouvrez un ticket sur GitHub ou écrivez un e-mail. Vous voyez chaque mot avant l’envoi.',
-    placeholder: 'Ce qui s’est passé, ou ce que vous aimeriez',
-    message: 'Votre message',
-    email: 'Votre e-mail, si vous voulez une réponse',
-    withLog: 'Joindre le journal',
-    send: 'Envoyer',
-    sending: 'Envoi',
+    intro: 'Vous avez trouvé un bug ou vous avez une idée ? Ouvrez un ticket sur GitHub. Il s’ouvre avec les détails ci-dessous déjà inclus, et vous voyez chaque mot avant de le publier.',
     github: 'Ouvrir un ticket sur GitHub',
-    letter: 'Écrire un e-mail',
-    sent: 'Envoyé. Merci.',
-    carries: 'Le bouton Envoyer transmet votre message au développeur de Twinmap : le texte que vous avez écrit, les détails affichés ici, et votre e-mail et le journal seulement si vous les ajoutez. Rien n’est envoyé tant que vous n’avez pas cliqué sur Envoyer.',
+    carries: 'Twinmap n’envoie rien de lui-même : le ticket ne contient que ce que vous écrivez et les détails affichés ici.',
     privacy: 'Confidentialité',
-    // The address goes after a colon, not after "à".
-    noGithub: 'Pas de compte GitHub ? Écrivez en anglais ou en italien : {email}',
-    details: 'Ce que Twinmap ajoute à votre message',
-    logCopy: 'Pour un bug, le journal aide : c’est le relevé que Twinmap tient de ce qui lui arrive (démarrage, jeu trouvé, carte, liaison). Joignez-le à votre envoi, ou copiez-le et collez-le dans un ticket ou un e-mail.',
-    log: 'Pour un bug, le journal aide : c’est le relevé que Twinmap tient de ce qui lui arrive (démarrage, jeu trouvé, carte, liaison). Joignez-le à votre envoi.',
+    details: 'Ce que Twinmap ajoute à votre ticket',
+    logCopy: 'Pour un bug, le journal aide : c’est le relevé que Twinmap tient de ce qui lui arrive (démarrage, jeu trouvé, carte, liaison). Copiez-le et collez-le dans le ticket, ou joignez le fichier depuis son dossier.',
+    log: 'Pour un bug, le journal aide : c’est le relevé que Twinmap tient de ce qui lui arrive (démarrage, jeu trouvé, carte, liaison). Copiez-le dans l’app, sur votre ordinateur.',
     copyDetails: 'Copier les détails',
     copyLog: 'Copier le journal',
+    openLogFolder: 'Ouvrir le dossier du journal',
     copied: 'Copié',
     close: 'Fermer',
     letterTop: 'Ce qui s’est passé, ou ce que vous aimeriez :',
-    fails: {
-      empty: 'Écrivez d’abord votre message.',
-      tooLong: 'Votre message est trop long : {most} caractères au maximum.',
-      tooMany: 'Trop de messages en peu de temps. Attendez une minute et renvoyez-le.',
-      badEmail: 'L’adresse e-mail ne semble pas valide.',
-      notDelivered: 'Le message n’a pas pu être transmis. Réessayez plus tard, ou passez par GitHub ou par e-mail.',
-      noAnswer: 'Pas de réponse du serveur. Vérifiez votre connexion et renvoyez le message.',
-    },
   },
 }

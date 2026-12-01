@@ -1,28 +1,18 @@
 <script lang="ts">
-  // Feedback: a small window over the app with the ways to tell us something. Nothing here is
-  // sent by itself: the player writes here and presses Send, or opens an issue on GitHub or a
-  // letter in their mail program. What the app adds about itself is shown here first.
+  // Feedback: a small window over the app with the way to tell us something. Nothing here is
+  // sent by the app: the player opens an issue on GitHub, filled with what the app adds about
+  // itself, shown here first.
   import { onMount } from 'svelte'
-  import { FEEDBACK, LONGEST_MESSAGE, type FeedbackWay } from '../../shared/feedback'
+  import { type FeedbackWay } from '../../shared/feedback'
   import { t } from '../../shared/i18n'
+  import { inApp } from './web'
 
   let { details, onclose }: { details: string; onclose: () => void } = $props()
-
   // The browser's own dialog: it keeps the keyboard inside, closes on Escape, and dims what is under it.
   let dialog: HTMLDialogElement
   onMount(() => dialog.showModal())
   const open = (way: FeedbackWay): void => void window.twinmap.openFeedback(way, details)
-  // What the player writes stays in the window until it is delivered: a failure loses nothing.
-  let message = $state(''), email = $state(''), withLog = $state(false)
-  let sending = $state(false), sent = $state(false), wrong = $state<string | null>(null)
-  async function send(event: SubmitEvent): Promise<void> {
-    event.preventDefault()
-    sending = true
-    wrong = await window.twinmap.sendFeedback({ message, email, details, withLog })
-    sending = false
-    sent = wrong === null
-    if (sent) message = ''
-  }
+
   // Copying asks for a page the browser trusts: the app's window is one, a phone on the home network is not.
   const canCopy = !!navigator.clipboard
   let copied = $state<'details' | 'log' | null>(null)
@@ -35,19 +25,10 @@
 <dialog bind:this={dialog} class="surface" aria-labelledby="feedback-title" {onclose} onclick={(e) => e.target === dialog && dialog.close()}>
   <h1 id="feedback-title">{t('settings.feedback.title')}</h1>
   <p>{t('settings.feedback.intro')}</p>
-  <form onsubmit={send}>
-    <textarea class="field" bind:value={message} oninput={() => ((sent = false), (wrong = null))} maxlength={LONGEST_MESSAGE} rows="5" placeholder={t('settings.feedback.placeholder')} aria-label={t('settings.feedback.message')} aria-describedby="feedback-said"></textarea>
-    <input class="field" type="email" bind:value={email} maxlength="200" placeholder={t('settings.feedback.email')} aria-label={t('settings.feedback.email')} />
-    <label class="choice"><input type="checkbox" class="check" bind:checked={withLog} />{t('settings.feedback.withLog')}</label>
-    <div class="ways">
-      <button class="btn" type="submit" disabled={sending || !message.trim()}>{sending ? t('settings.feedback.sending') : t('settings.feedback.send')}</button>
-      <button class="btn" type="button" onclick={() => open('github')}>{t('settings.feedback.github')}</button>
-      <button class="btn" type="button" onclick={() => open('email')}>{t('settings.feedback.letter')}</button>
-    </div>
-    <p id="feedback-said" class={wrong ? 'field-note' : 'said'} role="status">{wrong ?? (sent ? t('settings.feedback.sent') : '')}</p>
-  </form>
+  <div class="ways">
+    <button class="btn" type="button" onclick={() => open('github')}>{t('settings.feedback.github')}</button>
+  </div>
   <p class="dim">{t('settings.feedback.carries')} <button class="link" onclick={() => open('privacy')}>{t('settings.feedback.privacy')}</button></p>
-  <p class="dim">{t('settings.feedback.noGithub', { email: FEEDBACK.email })}</p>
   <h2>{t('settings.feedback.details')}</h2>
   <pre>{details}</pre>
   <p class="dim log">{canCopy ? t('settings.feedback.logCopy') : t('settings.feedback.log')}</p>
@@ -55,6 +36,9 @@
     {#if canCopy}
       <button class="btn" onclick={() => copy('details')}>{copied === 'details' ? t('settings.feedback.copied') : t('settings.feedback.copyDetails')}</button>
       <button class="btn" onclick={() => copy('log')}>{copied === 'log' ? t('settings.feedback.copied') : t('settings.feedback.copyLog')}</button>
+    {/if}
+    {#if inApp}
+      <button class="btn" onclick={() => void window.twinmap.openLogFolder()}>{t('settings.feedback.openLogFolder')}</button>
     {/if}
     <button class="btn" onclick={() => dialog.close()}>{t('settings.feedback.close')}</button>
   </div>
@@ -92,24 +76,6 @@
   .log {
     margin: 12px 0 0;
   }
-  form {
-    display: grid;
-    gap: 8px;
-  }
-  textarea.field {
-    height: auto;
-    padding: 6px 8px;
-    resize: vertical;
-  }
-  form .field {
-    width: 100%;
-    box-sizing: border-box;
-  }
-  .said,
-  form .field-note {
-    min-height: 1.4em;
-    margin: 0;
-  }
   .link {
     padding: 0;
     border: 0;
@@ -118,6 +84,9 @@
     color: var(--gold);
     text-decoration: underline;
     cursor: pointer;
+  }
+  .ways {
+    margin-bottom: 12px;
   }
   .ways,
   .foot {

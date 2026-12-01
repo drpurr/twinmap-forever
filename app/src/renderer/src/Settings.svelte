@@ -28,7 +28,7 @@
   // The categories. What only the computer sets (the window, a phone, the programme) is not on a phone's page, and the keys
   // are not on a screen that is touched.
   const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
-  type Cat = 'general' | 'appearance' | 'graphics' | 'game' | 'phone' | 'privacy' | 'keys' | 'about'
+  type Cat = 'general' | 'appearance' | 'graphics' | 'game' | 'phone' | 'keys' | 'about'
   const CATS: { key: Cat; name: Key; glyph: GlyphName }[] = [
     { key: 'general', name: 'settings.categories.general', glyph: 'sliders' },
     { key: 'appearance', name: 'settings.categories.appearance', glyph: 'palette' },
@@ -37,7 +37,6 @@
     ...(inApp
       ? [
           { key: 'phone' as const, name: 'settings.phone.title' as const, glyph: 'phone' as const },
-          { key: 'privacy' as const, name: 'settings.categories.privacy' as const, glyph: 'shield' as const },
         ]
       : []),
     ...(touch ? [] : [{ key: 'keys' as const, name: 'settings.keys.title' as const, glyph: 'keyboard' as const }]),
@@ -246,13 +245,6 @@
           </div>
         {/if}
       </div>
-    {:else if cat === 'privacy'}
-      <!-- The participation programme: the words approved with its notice (site/privacy.html, "participation"). -->
-      <div class="setting">
-        <h3 class="sub">{t('participate.title')}</h3>
-        <label class="choice"><input type="checkbox" class="check" checked={setup.participate === true} onchange={(e) => window.twinmap.setParticipate(e.currentTarget.checked)} />{t('settings.participate.share')}</label>
-        <p class="hint">{t('settings.participate.what')} <button class="link" onclick={() => void window.twinmap.openFeedback('participation', '')}>{t('participate.full')}</button></p>
-      </div>
     {:else if cat === 'keys'}
       <dl class="keys">
         <div><dt><kbd>L</kbd></dt><dd>{t('settings.keys.layers')}</dd></div>
@@ -433,15 +425,6 @@
     margin: 0;
     font: var(--t-small);
     color: var(--text-dim);
-  }
-  .link {
-    padding: 0;
-    border: 0;
-    background: none;
-    font: inherit;
-    color: var(--gold);
-    text-decoration: underline;
-    cursor: pointer;
   }
   .wrong {
     margin: 0;

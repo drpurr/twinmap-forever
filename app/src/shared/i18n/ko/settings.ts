@@ -8,7 +8,6 @@ export default {
     appearance: '모양',
     graphics: '그래픽',
     game: '게임 및 애드온',
-    privacy: '개인정보',
     about: 'Twinmap 정보',
   },
 
@@ -109,12 +108,6 @@ export default {
     homeOnly: '홈 네트워크에 있는 기기에서만 사용할 수 있습니다. Windows에서 한 번 허용을 요청할 수 있습니다.',
   },
 
-  participate: {
-    share: 'Forever 세계에 대한 익명 데이터 공유',
-    // Worded as participate.what in ko/index.ts. Chat is "대화", as the game (GS CHAT).
-    what: '직접 켜지 않으면 꺼져 있습니다. Twinmap은 던전 안에서 위치를 더 정확하게 찾고 지도에 없는 정보를 채우는 데 도움이 되는 정보를 보냅니다. 던전 안의 미니맵, 우두머리와 희귀 몬스터가 처치되는 위치, 던전 입구, 상급자가 가르치는 기술, Questie에 없는 생물, 물체, 퀘스트, 그리고 Twinmap 자체의 오류입니다. 이름, 캐릭터, 계정, 대화, 화면의 나머지 부분은 절대 보내지 않습니다. 끄면 더 이상 아무것도 보내지 않습니다.',
-  },
-
   found: {
     inFolder: '폴더에서 찾은 항목',
     addon: 'Twinmap Forever 애드온',
@@ -176,36 +169,18 @@ export default {
     // Feedback is "의견 보내기" (glossary).
     title: '의견 보내기',
     // A GitHub issue is "이슈", as Korean GitHub users say.
-    intro: '버그를 발견했거나 아이디어가 있습니까? 알려 주십시오. 여기에 작성하고 "보내기"를 누르거나, GitHub에 이슈를 올리거나, 이메일을 보내십시오. 보내기 전에 모든 내용을 직접 확인할 수 있습니다.',
-    placeholder: '무슨 일이 있었는지, 또는 원하는 기능',
-    message: '메시지',
-    email: '이메일 주소 (답변을 원할 경우)',
-    withLog: '로그 첨부',
-    // GS SEND_LABEL.
-    send: '보내기',
-    sending: '보내는 중',
+    intro: '버그를 발견했거나 아이디어가 있습니까? GitHub에 이슈를 올리십시오. 아래 세부 정보가 미리 채워진 채로 열리며, 올리기 전에 모든 내용을 직접 확인할 수 있습니다.',
     github: 'GitHub에 이슈 올리기',
-    letter: '이메일 쓰기',
-    sent: '보냈습니다. 감사합니다.',
-    carries: '"보내기"를 누르면 작성한 내용과 여기에 표시된 세부 정보가 Twinmap 개발자에게 전달됩니다. 이메일 주소와 로그는 추가한 경우에만 전달됩니다. "보내기"를 누르기 전에는 아무것도 보내지 않습니다.',
+    carries: 'Twinmap은 스스로 아무것도 보내지 않습니다. 이슈에는 작성한 내용과 여기에 표시된 세부 정보만 들어갑니다.',
     privacy: '개인정보 보호',
-    // The address goes after a colon: no particle after it.
-    noGithub: 'GitHub 계정이 없습니까? 영어나 이탈리아어로 이메일을 보내 주십시오: {email}',
-    details: 'Twinmap이 메시지에 추가하는 정보',
-    logCopy: '버그라면 로그가 도움이 됩니다. 로그는 Twinmap에 일어난 일을 Twinmap이 직접 남긴 기록입니다(시작, 게임 발견, 지도, 연결). 보낼 내용에 추가하거나, 복사해서 이슈나 이메일에 붙여 넣으십시오.',
-    log: '버그라면 로그가 도움이 됩니다. 로그는 Twinmap에 일어난 일을 Twinmap이 직접 남긴 기록입니다(시작, 게임 발견, 지도, 연결). 보낼 내용에 추가하십시오.',
+    details: 'Twinmap이 이슈에 추가하는 정보',
+    logCopy: '버그라면 로그가 도움이 됩니다. 로그는 Twinmap에 일어난 일을 Twinmap이 직접 남긴 기록입니다(시작, 게임 발견, 지도, 연결). 복사해서 이슈에 붙여 넣거나, 로그 폴더에서 파일을 첨부하십시오.',
+    log: '버그라면 로그가 도움이 됩니다. 로그는 Twinmap에 일어난 일을 Twinmap이 직접 남긴 기록입니다(시작, 게임 발견, 지도, 연결). 컴퓨터의 Twinmap 앱에서 복사하십시오.',
     copyDetails: '세부 정보 복사',
     copyLog: '로그 복사',
+    openLogFolder: '로그 폴더 열기',
     copied: '복사됨',
     close: '닫기',
     letterTop: '무슨 일이 있었는지, 또는 원하는 기능:',
-    fails: {
-      empty: '먼저 메시지를 작성하십시오.',
-      tooLong: '메시지가 너무 깁니다. 최대 {most}자까지 쓸 수 있습니다.',
-      tooMany: '짧은 시간에 메시지를 너무 많이 보냈습니다. 1분 후에 다시 보내십시오.',
-      badEmail: '이메일 주소가 올바르지 않은 것 같습니다.',
-      notDelivered: '메시지를 전달하지 못했습니다. 나중에 다시 시도하거나 GitHub 또는 이메일을 이용하십시오.',
-      noAnswer: '서버가 응답하지 않습니다. 연결 상태를 확인하고 다시 보내십시오.',
-    },
   },
 }
