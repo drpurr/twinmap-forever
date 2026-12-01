@@ -13,20 +13,20 @@ An interactive map of World of Warcraft: Forever for your second screen.</p>
 </p>
 
 <p align="center">
-  <a href="https://github.com/catubba/twinmap-forever/releases/latest/download/Twinmap-Setup.exe"><img src="https://img.shields.io/badge/2._The_app-Download_for_Windows-1f6feb?style=for-the-badge&amp;logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0wIDMuNCA5LjggMnY5LjRIMHptMTEgLTEuNkwyNCAwdjExLjRIMTF6TTAgMTIuNmg5LjhWMjJMMCAyMC42em0xMSAwaDEzVjI0bC0xMy0xLjh6Ii8+PC9zdmc+" alt="2. The app: download for Windows" height="44"></a>
+  <a href="https://github.com/drpurr/twinmap-forever/releases/latest/download/Twinmap-Setup.exe"><img src="https://img.shields.io/badge/2._The_app-Download_for_Windows-1f6feb?style=for-the-badge&amp;logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0wIDMuNCA5LjggMnY5LjRIMHptMTEgLTEuNkwyNCAwdjExLjRIMTF6TTAgMTIuNmg5LjhWMjJMMCAyMC42em0xMSAwaDEzVjI0bC0xMy0xLjh6Ii8+PC9zdmc+" alt="2. The app: download for Windows" height="44"></a>
   &nbsp;&nbsp;
-  <a href="https://github.com/catubba/twinmap-forever/releases/latest/download/Twinmap-mac-arm64.zip"><img src="https://img.shields.io/badge/2._The_app-Download_for_Mac-1f6feb?style=for-the-badge&amp;logo=apple&amp;logoColor=white" alt="2. The app: download for Mac" height="44"></a>
+  <a href="https://github.com/drpurr/twinmap-forever/releases/latest/download/Twinmap-mac-arm64.zip"><img src="https://img.shields.io/badge/2._The_app-Download_for_Mac-1f6feb?style=for-the-badge&amp;logo=apple&amp;logoColor=white" alt="2. The app: download for Mac" height="44"></a>
   &nbsp;&nbsp;
-  <a href="https://github.com/catubba/twinmap-forever/releases/latest/download/Twinmap-linux-x86_64.AppImage"><img src="https://img.shields.io/badge/2._The_app-Download_for_Linux-1f6feb?style=for-the-badge&amp;logo=linux&amp;logoColor=white" alt="2. The app: download for Linux" height="44"></a>
+  <a href="https://github.com/drpurr/twinmap-forever/releases/latest/download/Twinmap-linux-x86_64.AppImage"><img src="https://img.shields.io/badge/2._The_app-Download_for_Linux-1f6feb?style=for-the-badge&amp;logo=linux&amp;logoColor=white" alt="2. The app: download for Linux" height="44"></a>
 </p>
 
 <p align="center">You need both. Free, with no account, no ads and no Overwolf.</p>
 
 <p align="center">
-  <a href="https://github.com/catubba/twinmap-forever/releases/latest"><img src="https://img.shields.io/github/v/release/catubba/twinmap-forever?label=version" alt="Latest version"></a>
-  <a href="https://github.com/catubba/twinmap-forever/releases"><img src="https://img.shields.io/github/downloads/catubba/twinmap-forever/total" alt="Downloads"></a>
-  <a href="https://github.com/catubba/twinmap-forever/releases/latest"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fcatubba%2Ftwinmap-forever%2Fbadges%2Fvirustotal.json" alt="VirusTotal"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/catubba/twinmap-forever" alt="License"></a>
+  <a href="https://github.com/drpurr/twinmap-forever/releases/latest"><img src="https://img.shields.io/github/v/release/drpurr/twinmap-forever?label=version" alt="Latest version"></a>
+  <a href="https://github.com/drpurr/twinmap-forever/releases"><img src="https://img.shields.io/github/downloads/drpurr/twinmap-forever/total" alt="Downloads"></a>
+  <a href="https://github.com/drpurr/twinmap-forever/releases/latest"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdrpurr%2Ftwinmap-forever%2Fbadges%2Fvirustotal.json" alt="VirusTotal"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/drpurr/twinmap-forever" alt="License"></a>
   <a href="https://ko-fi.com/catubba"><img src="https://img.shields.io/badge/Ko--fi-buy%20me%20a%20coffee-ff5e5b?logo=kofi&amp;logoColor=white" alt="Ko-fi"></a>
 </p>
 
@@ -35,7 +35,7 @@ An interactive map of World of Warcraft: Forever for your second screen.</p>
 ## Install in three steps
 
 1. **The addon.** Install [Twinmap Forever from CurseForge](https://www.curseforge.com/wow/addons/twinmap-forever) and restart the game.
-2. **The app.** [Download Twinmap for Windows](https://github.com/catubba/twinmap-forever/releases/latest/download/Twinmap-Setup.exe) and open the file. It asks for no administrator rights and starts by itself. On a Mac or on Linux, download [Twinmap for Mac](https://github.com/catubba/twinmap-forever/releases/latest/download/Twinmap-mac-arm64.zip) or [Twinmap for Linux](https://github.com/catubba/twinmap-forever/releases/latest/download/Twinmap-linux-x86_64.AppImage): see below.
+2. **The app.** [Download Twinmap for Windows](https://github.com/drpurr/twinmap-forever/releases/latest/download/Twinmap-Setup.exe) and open the file. It asks for no administrator rights and starts by itself. On a Mac or on Linux, download [Twinmap for Mac](https://github.com/drpurr/twinmap-forever/releases/latest/download/Twinmap-mac-arm64.zip) or [Twinmap for Linux](https://github.com/drpurr/twinmap-forever/releases/latest/download/Twinmap-linux-x86_64.AppImage): see below.
 3. **Play.** The app finds your game and builds the map from your own game files, once, in a minute or two. Log in: your arrow appears on its own.
 
 From then on the app updates itself, and the addon is updated from CurseForge.
@@ -59,14 +59,14 @@ The CurseForge app installs [QuestieDB](https://www.curseforge.com/wow/addons/qu
 
 The addon is also attached to every release on GitHub, for addon managers that install from there, such as CurseBreaker and WowUp.
 
-Every version of the app, with its notes, is on the [releases page](https://github.com/catubba/twinmap-forever/releases).
+Every version of the app, with its notes, is on the [releases page](https://github.com/drpurr/twinmap-forever/releases).
 </details>
 
 ## macOS
 
 Twinmap runs on Apple Silicon Macs (macOS 14 or later), with the macOS client of WoW: Forever.
 
-1. [Download Twinmap for Mac](https://github.com/catubba/twinmap-forever/releases/latest/download/Twinmap-mac-arm64.zip), open the zip and move **Twinmap** to **Applications**.
+1. [Download Twinmap for Mac](https://github.com/drpurr/twinmap-forever/releases/latest/download/Twinmap-mac-arm64.zip), open the zip and move **Twinmap** to **Applications**.
 2. Open Twinmap. The first time, allow it under **System Settings > Privacy & Security > Screen Recording**, then open it again.
 
 Twinmap looks for the game in `/Applications/World of Warcraft` and `~/Applications/World of Warcraft`. Everything works as on Windows, pins and routes sent to the game included. Opened from Applications, the app updates itself, from version 0.19.0 on. Not on Mac yet: HDR.
@@ -77,7 +77,7 @@ The Mac app is signed and notarized by markus-barta, who builds it from the sour
 
 Twinmap runs on Linux (x86-64), beside WoW: Forever under Wine or Proton, through Steam, Lutris or Wine itself. The game must run on X11 or XWayland, on the same display as Twinmap, as Wine does by default whenever DISPLAY is set: not through Wine's Wayland driver (`PROTON_ENABLE_WAYLAND=1` in the Proton builds that have it) and not in a gamescope session of its own.
 
-1. [Download Twinmap for Linux](https://github.com/catubba/twinmap-forever/releases/latest/download/Twinmap-linux-x86_64.AppImage), make the file executable (`chmod +x Twinmap-linux-x86_64.AppImage`, or Properties > Executable in your file manager) and open it.
+1. [Download Twinmap for Linux](https://github.com/drpurr/twinmap-forever/releases/latest/download/Twinmap-linux-x86_64.AppImage), make the file executable (`chmod +x Twinmap-linux-x86_64.AppImage`, or Properties > Executable in your file manager) and open it.
 2. Twinmap finds the running game, and its folder inside the Wine prefix, by itself. If it does not, choose the folder in Settings, Game and addons.
 
 The AppImage updates itself in place, so your shortcuts to it keep working. Not on Linux yet: games running natively on Wayland, ARM computers and HDR.
@@ -190,7 +190,7 @@ Here is what is planned, in no particular order. These are plans, not promises: 
 
 ## Feedback
 
-Found a bug, or have an idea? In the app, **Feedback** sends us your message. You can also [open an issue](https://github.com/catubba/twinmap-forever/issues/new/choose) or write to dev@twinmap.app, in English or in Italian.
+Found a bug, or have an idea? In the app, **Feedback** sends us your message. You can also [open an issue](https://github.com/drpurr/twinmap-forever/issues/new/choose) or write to dev@twinmap.app, in English or in Italian.
 
 ## Free and open source
 

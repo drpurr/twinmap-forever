@@ -5,7 +5,7 @@
   "private": true,
   "license": "GPL-3.0-only",
   "author": "Twinmap contributors",
-  "homepage": "https://twinmap.app",
+  "homepage": "https://github.com/drpurr/twinmap-forever",
   "desktopName": "twinmap.desktop",
   "main": "out/main/index.js",
   "scripts": {
@@ -23,7 +23,7 @@
     "dist:linux": "electron-vite build && electron-builder --linux AppImage --x64 --publish never"
   },
   "build": {
-    "appId": "app.twinmap",
+    "appId": "io.github.drpurr.twinmap",
     "productName": "Twinmap",
     "files": [
       "out/**"
@@ -83,7 +83,7 @@
     },
     "publish": {
       "provider": "github",
-      "owner": "catubba",
+      "owner": "drpurr",
       "repo": "twinmap-forever"
     }
   },

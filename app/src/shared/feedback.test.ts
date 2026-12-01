@@ -19,7 +19,7 @@ test('the details say what the app knows about itself, and nothing of the player
 
 test('a report opens on GitHub or as a letter, and nowhere else', () => {
   const github = feedbackLink('github', 'Twinmap 0.1.0\nLink: Connected')!
-  expect(github.startsWith('https://github.com/catubba/twinmap-forever/issues/new?body=')).toBe(true)
+  expect(github.startsWith('https://github.com/drpurr/twinmap-forever/issues/new?body=')).toBe(true)
   expect(decodeURIComponent(github)).toContain('---\nTwinmap 0.1.0\nLink: Connected')
   const email = feedbackLink('email', 'Twinmap 0.1.0')!
   expect(email.startsWith('mailto:dev@twinmap.app?subject=Twinmap%20feedback&body=')).toBe(true)

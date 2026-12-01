@@ -5,7 +5,7 @@ import { tilesLine, type TilesStatus } from './tiles-status'
 import type { SetupStatus } from './setup'
 import { t } from './i18n'
 
-export const FEEDBACK = { github: 'https://github.com/catubba/twinmap-forever/issues/new', email: 'dev@twinmap.app', privacy: 'https://twinmap.app/privacy.html', participation: 'https://twinmap.app/privacy.html#participation' } as const
+export const FEEDBACK = { github: 'https://github.com/drpurr/twinmap-forever/issues/new', email: 'dev@twinmap.app', privacy: 'https://twinmap.app/privacy.html', participation: 'https://twinmap.app/privacy.html#participation' } as const
 export type FeedbackWay = keyof typeof FEEDBACK
 
 /** A text with the name of the account left out of any folder it names: under Users on Windows and macOS, under home on Linux. */
